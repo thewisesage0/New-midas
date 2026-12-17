@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 const nav = [
   { to: "/", label: "Home" },
   { to: "/books", label: "Books" },
+  { to: "/characters", label: "Characters" },
+  { to: "/group-chat", label: "Group Chat" },
   { to: "/reviews", label: "Reviews" },
   { to: "/about", label: "About" },
 ] as const;
@@ -23,7 +25,7 @@ export function SiteHeader() {
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "py-3" : "py-5"}`}>
       <div className="mx-auto max-w-7xl px-4">
         <div className={`flex items-center justify-between rounded-full px-5 md:px-7 py-3 transition-all duration-500 ${
-          scrolled ? "glass-dark border border-flame/20 shadow-[0_8px_40px_-12px_rgba(255,42,26,0.25)]" : "border border-transparent"
+          scrolled ? "glass-dark border border-flame/20 shadow-[0_8px_40px_-12px_rgba(63,135,248,0.25)]" : "border border-transparent"
         }`}>
           <Link to="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
             <span className="relative grid h-9 w-9 place-items-center border border-flame/40 bg-flame/5 rounded-full">
