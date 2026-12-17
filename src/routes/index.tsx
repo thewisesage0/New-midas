@@ -87,7 +87,7 @@ export function HomePage() {
       <section className="relative py-32 px-6 overflow-hidden">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="// Featured From The Vault" title="Three stories. One universe." subtitle="Cinematic novels currently lit and burning across reader platforms." />
+            <SectionHeading eyebrow="// Featured Books" title="Three books. Three worlds." subtitle="Meet the stories currently featured by Yakira Springs." />
             <Link to="/books" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-glow-flame">View All Books →</Link>
           </div>
 
