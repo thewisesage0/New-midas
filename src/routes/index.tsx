@@ -30,7 +30,7 @@ export function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/40 to-background" />
           <div
             className="absolute inset-0 transition-[background] duration-300"
-            style={{ background: `radial-gradient(600px circle at ${mouse.x}% ${mouse.y}%, oklch(0.62 0.24 28 / 0.25), transparent 60%)` }}
+            style={{ background: `radial-gradient(600px circle at ${mouse.x}% ${mouse.y}%, color-mix(in srgb, var(--flame) 25%, transparent), transparent 60%)` }}
           />
         </div>
         <EmberField count={50} />
@@ -49,14 +49,14 @@ export function HomePage() {
 
           <p className="mt-8 font-luxury italic text-lg md:text-2xl text-steel tracking-wider">A Cinematic Storytelling Mansion</p>
           <p className="mx-auto mt-6 max-w-xl font-sans text-sm md:text-base text-ivory/70 leading-relaxed">
-            Cinematic dark fantasy novels. Editorial luxury cover design. A futuristic universe where every page burns and every cover breathes.
+            Dark romance, werewolf fantasy, fated mates, revenge, and contemporary romance. Step into the worlds behind five Yakira Springs novels.
           </p>
 
           <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-5">
             <Link to="/books" className="magnetic-glow group inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame-sm">
               Enter the Library <span className="text-flame transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            <a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-ivory/20 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory/90 hover:border-ivory/60">Book a Cover ↗</a>
+            <a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-ivory/20 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory/90 hover:border-ivory/60">Reader Enquiries ↗</a>
           </div>
         </div>
 
@@ -153,30 +153,47 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* REVIEWS PREVIEW */}
+      {/* READER RATINGS PREVIEW */}
       <section className="relative py-32 px-6 bg-obsidian/50 overflow-hidden">
         <div className="mx-auto max-w-7xl">
-          <SectionHeading eyebrow="// Signal from readers" title="Whispered in the dark." align="center" />
+          <SectionHeading
+            eyebrow="// Reader ratings"
+            title="Rated by readers."
+            subtitle="A closer look at the stories, ratings, and reading platforms behind the Yakira Springs library."
+            align="center"
+          />
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {reviews.slice(0, 3).map((r) => (
-              <div key={r.name} className="glass-dark p-8 rounded-xl border border-flame/10 hover:border-flame/40 hover:-translate-y-1 transition-all">
-                <div className="flex gap-1 text-flame text-glow-flame">{Array.from({ length: r.rating }).map((_, i) => (<span key={i}>★</span>))}</div>
-                <p className="mt-5 font-luxury italic text-ivory/90 leading-relaxed">"{r.text}"</p>
-                <div className="mt-6 pt-6 border-t border-border/50">
-                  <p className="font-display tracking-widest text-ivory">{r.name}</p>
-                  <p className="font-tech text-[10px] uppercase tracking-[0.3em] text-flame mt-1">{r.ref}</p>
+              <article key={r.name} className="glass-dark overflow-hidden rounded-xl border border-flame/10 hover:border-flame/40 hover:-translate-y-1 transition-all">
+                <div className="flex gap-5 p-6">
+                  <div className="w-24 shrink-0 aspect-[2/3] overflow-hidden rounded-md border border-flame/20">
+                    <img src={r.cover} alt={r.name} loading="lazy" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{r.genre}</p>
+                    <h3 className="mt-2 font-display text-xl tracking-wider leading-tight text-ivory">{r.name}</h3>
+                    <div className="mt-3 flex gap-1 text-flame" aria-label={`Rated ${r.rating} out of 5`}>
+                      {Array.from({ length: 5 }).map((_, i) => (<span key={i} className={i < Math.round(r.rating) ? "" : "text-steel/30"}>★</span>))}
+                    </div>
+                    <p className="mt-1 font-tech text-[9px] uppercase tracking-wider text-steel">{r.rating.toFixed(1)} / 5 · {r.reviewCount.toLocaleString()} reviews</p>
+                  </div>
                 </div>
-              </div>
+                <div className="px-6 pb-6">
+                  <p className="font-sans text-sm text-ivory/75 leading-relaxed">{r.text.slice(0, 170)}{r.text.length > 170 ? "…" : ""}</p>
+                  <a href={r.url} target="_blank" rel="noreferrer" className="mt-5 inline-flex font-tech text-[10px] uppercase tracking-widest text-flame hover:text-ivory transition-colors">
+                    Read on {r.ref} ↗
+                  </a>
+                </div>
+              </article>
             ))}
           </div>
-          <div className="text-center mt-12 flex flex-wrap justify-center gap-4">
-            <Link to="/reviews" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-glow-flame">All reviews →</Link>
-            <a href={BRAND.reviewUrl} target="_blank" rel="noreferrer" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-flame/60 bg-flame/10 px-7 py-2 font-tech text-[11px] uppercase tracking-widest text-ivory hover:bg-flame/20 hover:glow-flame-sm">
-              Leave a Review →
-            </a>
+          <div className="text-center mt-12 flex flex-wrap justify-center gap-6">
+            <Link to="/reviews" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-ivory">All reader ratings →</Link>
+            <Link to="/books" className="font-tech text-xs uppercase tracking-widest text-steel hover:text-ivory">Explore the library →</Link>
           </div>
         </div>
       </section>
+
     </>
   );
 }
