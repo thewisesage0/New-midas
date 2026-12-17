@@ -43,8 +43,8 @@ export function HomePage() {
           </div>
 
           <h1 className="font-display leading-[0.82] tracking-tight text-ivory text-glow-flame">
-            <span className="block text-[9vw] md:text-[5.5rem] opacity-90">THE HOUSE OF</span>
-            <span className="block text-[18vw] md:text-[13rem] text-flame text-glow-flame mt-2">MIDAS PEN</span>
+            <span className="block text-[9vw] md:text-[5.5rem] opacity-90">YAKIRA</span>
+            <span className="block text-[18vw] md:text-[13rem] text-flame text-glow-flame mt-2">SPRINGS</span>
           </h1>
 
           <p className="mt-8 font-luxury italic text-lg md:text-2xl text-steel tracking-wider">A Cinematic Storytelling Mansion</p>
@@ -71,7 +71,7 @@ export function HomePage() {
         <div className="flex animate-marquee whitespace-nowrap">
           {[...Array(2)].map((_, i) => (
             <div key={i} className="flex items-center gap-16 px-8">
-              {["Dark Fantasy", "Cinematic Romance", "Cyber Noir", "Mafia", "Werewolf Sagas", "Editorial Cover Design", "House of Midas Pen"].map((t) => (
+              {["Dark Fantasy", "Cinematic Romance", "Cyber Noir", "Mafia", "Werewolf Sagas", "Editorial Cover Design", "Yakira Springs"].map((t) => (
                 <span key={t} className="font-display text-2xl tracking-[0.3em] text-ivory/60 flex items-center gap-16">
                   {t}
                   <span className="h-1 w-1 rounded-full bg-flame" />
@@ -149,7 +149,7 @@ export function HomePage() {
           <blockquote className="font-luxury italic text-3xl md:text-5xl text-ivory leading-[1.2]">
             "We don't write stories. We forge cinematic relics for worlds that refuse to be quiet."
           </blockquote>
-          <p className="mt-8 font-tech text-xs tracking-[0.3em] text-steel">— THE HOUSE OF MIDAS PEN</p>
+          <p className="mt-8 font-tech text-xs tracking-[0.3em] text-steel">— YAKIRA SPRINGS</p>
         </div>
       </section>
 
