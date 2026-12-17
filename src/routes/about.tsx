@@ -26,18 +26,17 @@ export function AboutPage() {
 
           <div className="mt-10 space-y-6 font-sans text-base text-ivory/80 leading-relaxed">
             <p>
-              We are <span className="text-flame font-semibold">Yakira Springs</span> — a cinematic
-              storytelling studio of authors, cover designers and story architects. We build worlds
-              that feel like film: lit with intention, paced like a long held breath, ending with a quiet detonation.
+              <span className="text-flame font-semibold">Yakira Springs</span> writes immersive romance
+              and paranormal fiction shaped by high emotional stakes, dangerous loyalties, and characters
+              forced to choose who they become.
             </p>
             <p>
-              Our work lives in the dark — fantasy, mafia, werewolf, sci-fi, romance with edges. The
-              covers we design aren't decorative. They're cinematic relics: fog, ember, depth, and a
-              single emotional cut you can feel before you read a single word.
+              The current library moves through werewolf fantasy, dark romance, revenge, fated mates,
+              and contemporary sports romance. From wolfless heroines and rival Alphas to a hockey romance
+              built around secrets and slow-burn tension, every story opens a different world.
             </p>
             <p>
-              We write and design from the same place: a belief that <span className="font-luxury italic text-ivory">stories
-              forged in fire</span> are the ones that survive the scroll.
+              Explore the novels, discover the characters, and find your next <span className="font-luxury italic text-ivory">all-consuming story</span>.
             </p>
           </div>
 
