@@ -3,8 +3,10 @@ import { BRAND } from "@/data/site";
 
 const links = [
   { l: "Home",    to: "/" },
-  { l: "Books",   to: "/books" },
-  { l: "Reviews", to: "/reviews" },
+  { l: "Books",      to: "/books" },
+  { l: "Characters", to: "/characters" },
+  { l: "Group Chat", to: "/group-chat" },
+  { l: "Reviews",    to: "/reviews" },
   { l: "About",   to: "/about" },
 ] as const;
 
@@ -24,7 +26,7 @@ export function SiteFooter() {
               {BRAND.tagline}
             </p>
             <p className="mt-6 max-w-sm font-luxury text-sm italic text-steel leading-relaxed">
-              "Stories forged in fire. Covers carved from cinema."
+              "Dark romance. Unforgettable worlds. Stories that stay with you."
             </p>
           </div>
 
@@ -45,7 +47,7 @@ export function SiteFooter() {
             <p className="font-tech text-[10px] uppercase text-flame mb-5 tracking-[0.3em]">Connect</p>
             <ul className="space-y-3 font-sans text-sm text-ivory/80">
               <li><a href={`mailto:${BRAND.email}`} className="hover:text-flame transition-colors">{BRAND.email}</a></li>
-              <li><a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">WhatsApp — Book a Cover</a></li>
+              <li><a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">WhatsApp — Reader Enquiries</a></li>
               <li><a href={BRAND.tiktok} className="hover:text-flame transition-colors">Tiktok — @midas.pen</a></li>
               <li><a href={BRAND.novelflow} className="hover:text-flame transition-colors">Novelflow — House Page</a></li>
             </ul>
