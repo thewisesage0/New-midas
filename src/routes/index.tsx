@@ -1,38 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import heroImg from "@/assets/hero-mansion.jpg";
 import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
 import { books, reviews, BRAND } from "@/data/site";
-import { useAuth } from "@/store/auth";
-import { useManhwaList, useLatestChapters, useReadingProgress } from "@/hooks/queries";
-import { Eye, Star, BookOpen } from "lucide-react";
 
 export function HomePage() {
   const featured = books.filter((b) => b.featured);
   const [active, setActive] = useState(0);
   const [mouse, setMouse] = useState({ x: 50, y: 50 });
-  const { user } = useAuth();
-
-  // Always live from Supabase
-  const { data: manhwa = [] } = useManhwaList();
-  const { data: latestChapters = [] } = useLatestChapters(5);
-  const { data: progressData = [] } = useReadingProgress(user?.id);
-
-  const trendingManhwa = useMemo(() =>
-    [...manhwa].sort((a, b) => b.views - a.views).slice(0, 4),
-    [manhwa]
-  );
-
-  const continueList = useMemo(() => {
-    if (!progressData.length) return [];
-    return (progressData as { manhwa_id: string; chapter_id: string; pct: number; updated_at: string }[])
-      .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
-      .map(p => ({ m: manhwa.find(x => x.id === p.manhwa_id), p }))
-      .filter((x): x is { m: NonNullable<typeof x.m>; p: typeof x.p } => !!x.m)
-      .slice(0, 4);
-  }, [progressData, manhwa]);
-
   useEffect(() => {
     if (!featured.length) return;
     const id = setInterval(() => setActive((a) => (a + 1) % featured.length), 5500);
@@ -80,9 +56,7 @@ export function HomePage() {
             <Link to="/books" className="magnetic-glow group inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame-sm">
               Enter the Library <span className="text-flame transition-transform group-hover:translate-x-1">→</span>
             </Link>
-            <Link to="/covers" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-ivory/20 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory/90 hover:border-ivory/60">
-              View Cover Vault
-            </Link>
+            <a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-ivory/20 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory/90 hover:border-ivory/60">Book a Cover ↗</a>
           </div>
         </div>
 
@@ -108,86 +82,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* MANHWA UNIVERSE */}
-      {manhwa.length > 0 && (
-        <section className="relative py-32 px-6 overflow-hidden border-b border-flame/10">
-          <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-96 w-[600px] gradient-radial-ember opacity-20 blur-3xl" />
-          <div className="mx-auto max-w-7xl relative">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHeading eyebrow="// The Manhwa Vault" title="Trending in the universe." subtitle="Step into the cinematic manhwa wing of the mansion." />
-              <Link to="/manhwa" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-glow-flame">Enter the Archive →</Link>
-            </div>
-
-            {continueList.length > 0 && (
-              <div className="mt-12">
-                <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame mb-4">// Continue Reading</p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {continueList.map(({ m, p }) => (
-                    <Link key={m.id} to="/manhwa/$id/$chapter" params={{ id: m.id, chapter: p.chapter_id }} className="group glass-dark rounded-xl border border-flame/20 overflow-hidden hover:border-flame/60 transition-all">
-                      <div className="relative aspect-[3/2] overflow-hidden">
-                        <img src={m.cover_url ?? ""} alt={m.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent" />
-                        <div className="absolute bottom-2 left-3 right-3">
-                          <p className="font-display text-sm tracking-widest text-ivory truncate">{m.title}</p>
-                          <div className="mt-1 h-1 rounded-full bg-flame/20 overflow-hidden">
-                            <div className="h-full bg-flame" style={{ width: `${Math.round(p.pct)}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div className="mt-12">
-              <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame mb-4">// Trending Now</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {trendingManhwa.map((m, i) => (
-                  <Link key={m.id} to="/manhwa/$id" params={{ id: m.id }} className="group relative block">
-                    <span className="absolute -top-3 -left-3 z-10 grid place-items-center w-10 h-10 rounded-full border border-flame bg-obsidian font-display text-flame text-2xl glow-flame-sm">{i + 1}</span>
-                    <div className="relative overflow-hidden rounded-2xl border border-flame/20 glass-dark aspect-[2/3]">
-                      <img src={m.cover_url ?? ""} alt={m.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent" />
-                      <div className="absolute bottom-0 inset-x-0 p-4">
-                        <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{m.status}</p>
-                        <p className="mt-1 font-display text-lg tracking-widest text-ivory">{m.title}</p>
-                        <div className="mt-1 flex gap-3 font-tech text-[9px] text-ivory/70 uppercase tracking-widest">
-                          <span className="flex items-center gap-1"><Eye className="w-3 h-3 text-flame" /> {m.views >= 1000 ? `${(m.views / 1000).toFixed(1)}k` : m.views}</span>
-                          <span className="flex items-center gap-1"><Star className="w-3 h-3 text-flame" /> {Number(m.rating).toFixed(1)}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {latestChapters.length > 0 && (
-              <div className="mt-14">
-                <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame mb-4">// Latest Chapters</p>
-                <div className="glass-dark rounded-2xl border border-flame/20 divide-y divide-flame/10">
-                  {latestChapters.map((c: { id: string; number: number; title: string; release_date: string; manhwa: { id: string; title: string; cover_url: string | null } | null }) => {
-                    if (!c.manhwa) return null;
-                    return (
-                      <Link key={c.id} to="/manhwa/$id/$chapter" params={{ id: c.manhwa.id, chapter: c.id }} className="flex items-center gap-4 p-4 hover:bg-flame/5 transition-colors group">
-                        <img src={c.manhwa.cover_url ?? ""} alt={c.manhwa.title} className="w-12 h-16 object-cover rounded-md border border-flame/20" />
-                        <div className="flex-1 min-w-0">
-                          <p className="font-display text-base tracking-widest text-ivory truncate group-hover:text-flame transition-colors">{c.manhwa.title}</p>
-                          <p className="font-sans text-xs text-steel truncate">Ch. {c.number} — {c.title}</p>
-                        </div>
-                        <span className="hidden sm:inline-flex items-center gap-1 font-tech text-[10px] uppercase tracking-widest text-flame whitespace-nowrap">
-                          <BookOpen className="w-3 h-3" /> Read
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* FEATURED BOOKS */}
       <section className="relative py-32 px-6 overflow-hidden">

@@ -4,8 +4,6 @@ import { BRAND } from "@/data/site";
 const links = [
   { l: "Home",    to: "/" },
   { l: "Books",   to: "/books" },
-  { l: "Covers",  to: "/covers" },
-  { l: "Manhwa",  to: "/manhwa" },
   { l: "Reviews", to: "/reviews" },
   { l: "About",   to: "/about" },
 ] as const;
