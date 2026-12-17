@@ -26,21 +26,21 @@ export function AboutPage() {
 
           <div className="mt-10 space-y-6 font-sans text-base text-ivory/80 leading-relaxed">
             <p>
-              <span className="text-flame font-semibold">Yakira Springs</span> writes immersive romance
-              and paranormal fiction shaped by high emotional stakes, dangerous loyalties, and characters
-              forced to choose who they become.
+              <span className="text-flame font-semibold">Yakira Springs</span> writes romance and paranormal
+              fiction shaped by high emotional stakes, dangerous loyalties, and characters forced to choose
+              who they become.
             </p>
             <p>
-              The current library moves through werewolf fantasy, dark romance, revenge, fated mates,
-              and contemporary sports romance. From wolfless heroines and rival Alphas to a hockey romance
-              built around secrets and slow-burn tension, every story opens a different world.
+              Her current library includes MM hockey romance, hockey and werewolf romance, and a werewolf
+              marriage drama. From a revenge-driven reunion at the rink to a med-school heroine caught in
+              a hidden world of wolves, every story opens a different door.
             </p>
             <p>
               Explore the novels, discover the characters, and find your next <span className="font-luxury italic text-ivory">all-consuming story</span>.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-3 gap-6 border-t border-border pt-8">
+          <div className="mt-12 flex justify-center border-t border-border pt-8">
             {ABOUT_STATS.map((s) => (
               <div key={s.label}>
                 <p className="font-display text-4xl text-flame text-glow-flame">{s.value}</p>
