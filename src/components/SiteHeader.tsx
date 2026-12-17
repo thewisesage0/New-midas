@@ -27,11 +27,11 @@ export function SiteHeader() {
         }`}>
           <Link to="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
             <span className="relative grid h-9 w-9 place-items-center border border-flame/40 bg-flame/5 rounded-full">
-              <span className="font-tech text-[9px] font-bold text-flame tracking-wider">MP</span>
+              <span className="font-tech text-[9px] font-bold text-flame tracking-wider">YS</span>
               <span className="absolute inset-0 rounded-full animate-flame-pulse bg-flame/10" />
             </span>
             <span className="font-display text-base md:text-lg tracking-[0.25em] text-ivory whitespace-nowrap">
-              MIDAS <span className="text-flame">PEN</span>
+              YAKIRA <span className="text-flame">SPRINGS</span>
             </span>
           </Link>
 
