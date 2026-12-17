@@ -12,14 +12,8 @@
   // return new URL(`../assets/${path}`, import.meta.url).href;
 // }
 
-// ─── BOOK IMAGES (5 total) ──────────────────────────────────
-// To swap: replace the file in src/assets/books/ and update the filename string below.
-// Accepted formats: .jpg .jpeg .png .webp
-import book1 from "@/assets/books/book-4.jpeg";
-import book2 from "@/assets/books/book-1.jpeg";
-import book3 from "@/assets/books/book-2.jpeg";
-import book4 from "@/assets/books/book-3.jpeg";
-import book5 from "@/assets/books/book-5.jpeg";
+// ─── YAKIRA SPRINGS BOOK COVERS ──────────────────────────────
+// Original artwork copied from the Yakira Springs cinematic-export GitHub branch.
 
 // ─── BRAND ──────────────────────────────────────────────────
 export const BRAND = {
@@ -28,7 +22,6 @@ export const BRAND = {
   tagline: "A Cinematic Storytelling Universe",
   credit: "Designed by Zenthros Cover and Design / Ascendify",
   whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs, I'd like to know more about your books."),
-  reviewUrl: "https://g.page/r/midas-pen/review",
   email: "midaspen78@gmail.com",
   tiktok: "https://www.tiktok.com/@house_of_midaspen?_r=1&_t=ZN-96c3xSeosR4",
   novelflow: "https://www.novelflow.app/author/67149150",
@@ -36,9 +29,7 @@ export const BRAND = {
 
 // ─── ABOUT PAGE STATS ───────────────────────────────────────
 export const ABOUT_STATS = [
-  { value: "5",       label: "Published Novels" },
-  { value: "21,830",  label: "Platform Reviews" },
-  { value: "4.8 / 5", label: "Average Reader Rating" },
+  { value: "3", label: "Published Novels" },
 ] as const;
 
 // ─── ABOUT PAGE PILLARS ─────────────────────────────────────
@@ -52,7 +43,7 @@ export const ABOUT_PILLARS = [
 // ─── BOOK TYPES ─────────────────────────────────────────────
 export type Platform =
   | "Wattpad" | "Inkitt" | "Webnovel" | "Amazon" | "Kobo" | "Kindle" | "Smashwords"
-  | "NovelFlow" | "AnyStories" | "ReadInk" | "Novelol";
+  | "NovelFlow" | "AnyStories" | "ReadInk" | "Novelol" | "GoodNovel";
 
 export type Book = {
   title: string;
@@ -61,97 +52,60 @@ export type Book = {
   tags: string[];
   tropes: string[];
   blurb: string;
-  rating: number;
-  reviews: number;
   platforms: { name: Platform; url: string }[];
   featured?: boolean;
 };
 
 // ─── BOOKS ──────────────────────────────────────────────────
-// 5 books. To add: add an assetUrl() line above and a new entry below.
-// To change a cover: update the filename in the assetUrl() call for that book.
+// Titles, descriptions, GoodNovel links and original artwork copied from
+// thewisesage0/screenshot-to-pixel, branch yakira-springs-cinematic-export.
 export const books: Book[] = [
   {
-    title: "Rise of the Dormant Hybrid",
-    cover: book1,
-    genre: "Werewolf",
-    tags: ["Werewolf", "Dark Romance", "Paranormal", "Fantasy"],
-    tropes: ["fated mates", "wolfless heroine", "powerful alpha", "revenge quest", "enemies to lovers"],
-    blurb: "Born wolfless and hunted after the brutal fall of her pack, Serena is driven by one purpose: vengeance for her slain parents. Desperate and alone, she seeks refuge with the most powerful Alpha in Elyndor, Kaidon — unaware that he is her fated mate. But Kaidon is no ordinary Alpha, and Serena's quest for revenge is only the beginning. As dark forces rise and secrets unravel, she's thrust into a battle far greater than anything she ever imagined. Will her unrelenting thirst for revenge consume her, or can she uncover the truth and embrace a destiny that could change the fate of Elyndor forever?",
-    rating: 4.8,
-    reviews: 3240,
+    title: "Knotting My Bully On Ice: Scentless Obsession 2",
+    cover: "/images/books/knotting-my-bully-on-ice.jpg",
+    genre: "MM Hockey Romance",
+    tags: ["MM Romance", "Hockey", "Alpha"],
+    tropes: ["revenge", "former bully", "hockey romance", "power reversal"],
+    blurb: "Cole Martinez, a recessive Alpha and captain of the Rink Raiders, finally gets the chance to take revenge on his high school bully, Alan Thompson, who disappeared during their second year of college. But the captain might have mistaken who was really in control. He bullies Alan in public, only to get punished in his playroom.",
     featured: true,
     platforms: [
-      { name: "NovelFlow", url: "https://www.novelflow.app/novel/rise-dormant-hybrid?pid=share&uid=69e9bba5b55f491c6a7c4aca" },
+      { name: "GoodNovel", url: "https://www.goodnovel.com/book/Knotting-My-Bully-On-Ice-Scentless-Obsession-2_31001957600" },
     ],
   },
   {
-    title: "Betrayed by Blood, Reborn in Fury",
-    cover: book2,
-    genre: "Dark Romance",
-    tags: ["Werewolf", "Dark Romance", "Revenge", "Second Chance"],
-    tropes: ["second chance", "time travel", "revenge arc", "morally grey heroine", "forbidden desire", "luna rising"],
-    blurb: "I died wearing his mark. A barren wife. A discarded toy. A fool who bled for a man who betrayed me. The day I caught my Alpha buried between her thighs — his fangs marking her where mine should've been. When I uncovered a secret that could destroy him, they shot me dead. But death didn't stick. The Moon Goddess sent me back — dripping with fury and vengeance — to the day he proposed. This time? I'll play the perfect Luna. While he's lost in the heat of my body, I'll smile — because his empire is already crumbling in my hands. And there's the rival Alpha who's always watched me with dark, possessive eyes. Help me break him, and I'll let you do much more. Revenge so sweet, it's filthy.",
-    rating: 4.9,
-    reviews: 5810,
+    title: "A Nerd For The Hockey Alpha",
+    cover: "/images/books/a-nerd-for-the-hockey-alpha.jpg",
+    genre: "Hockey & Werewolf Romance",
+    tags: ["Hockey", "Werewolf", "Paranormal Romance"],
+    tropes: ["fated mates", "med-school heroine", "Alpha hockey captain", "hidden world"],
+    blurb: "She's just a nerd focused on surviving med school, barely social. Calla Evernight is not interested in romance or drama or anything outside her textbooks. But all changes when Ronan Graymark, Alpha, star hockey player and captain of the Icewolves walks into her life and calls her \"Mate\". Calla wasn't even a wolf and had no idea they existed. Ronan's wolf is dying and she's the only one who can save him. Thrown into a hidden world of power, secrets and ancient bloodlines, Calla must uncover the truth and find out why her body craves the one person she swore to stay away from.",
     featured: true,
     platforms: [
-      { name: "AnyStories", url: "https://www.anystories.app/book/betrayed-by-blood-reborn-in-fury/680c5dfc4d0b59d62890cb6d?channel_type=30&media_source=book_share&campaign_name=69897e387077171ee81c51d0&campaign_id=69897e387077171ee81c51d0&adset_name=book_detail&adset_id=1" },
+      { name: "GoodNovel", url: "https://www.goodnovel.com/book/A-NERD-FOR-THE-HOCKEY-ALPHA_31001084367" },
     ],
   },
   {
-    title: "The Hockey Alpha's Fake Girlfriend",
-    cover: book3,
-    genre: "Romance",
-    tags: ["Romance", "Contemporary", "New Adult", "Sports"],
-    tropes: ["fake dating", "dangerous love interest", "hidden identity", "small vs powerful", "slow burn"],
-    blurb: "Vivienne has always felt small. At home, she's trapped in pain she can't escape. At school, she hides in the shadows, counting the days until she can finally be free. But one choice shatters everything, leaving her broken and more alone than ever. Then there's Rafael. Dark. Untouchable. The boy everyone talks about but no one really knows. He should be the last person Vivienne gets close to, yet she can't look away. He pulls her in with a kind of danger that feels both terrifying and safe — like he sees the parts of her no one else can. But Rafael carries secrets that could destroy them both. And the closer Vivienne gets, the harder it is to tell if he's her way out… or the reason she never escapes.",
-    rating: 4.7,
-    reviews: 2190,
+    title: "99 Times Divorced: My Alpha Husband Wants Me Back",
+    cover: "/images/books/99-times-divorced.jpg",
+    genre: "Werewolf Romance",
+    tags: ["Werewolf", "Alpha", "Marriage Drama"],
+    tropes: ["fated mates", "divorce", "pregnancy", "pack politics", "escape"],
+    blurb: "\"I don't want a child.\" The color drains from Jodie's face when her husband says those words. Her fated mate, Alpha Calden Ballard, the man she has loved for ten years and married for five, would do anything for her sister Enid—and nothing for her. After years of giving her blood to her sickly sister, Jodie finally chooses divorce. But on the very day she prepares to finalize it, she discovers she's pregnant. Calden refuses to let her go. Jodie must escape before her life disappears entirely—but how do you outplay a powerful Alpha who has already decided your fate?",
     featured: true,
     platforms: [
-      { name: "ReadInk", url: "https://m.readink.app/stories/68fb2f230c0497c6778547ea/the-hockey-alpha-s-fake-girlfriend?utm_source=af_app_invites&inviter_id=698d79f73b72ca2ec478e3af&inviter_af_id=1770879475244-4119544042700043792" },
-    ],
-  },
-  {
-    title: "Rejected by the Alpha Heir, Mated to His Rival Brother",
-    cover: book4,
-    genre: "Werewolf",
-    tags: ["Werewolf", "Romance", "Paranormal", "Rejection"],
-    tropes: ["rejection", "forbidden mate", "rival alpha", "arranged marriage", "secret bond", "enemies to lovers"],
-    blurb: "Ciara had one job: secure her engagement to the Alpha's heir. She failed. Rejected at the mating ball and left to freeze in the snow by her own father, she's saved by the last person she expected — Draven Stormclaw, the notorious bastard son everyone fears. His price for her rescue? Marriage. He claims he wants the scandal. But the way he looks at her — the careful touches, the fierce protection, the warmth hidden beneath his cold reputation — tells a different story. With her eighteenth birthday approaching — the day she'll finally sense her true mate — time is running out for secrets. Because some bonds are written in the stars. And some are forged in snow and desperation.",
-    rating: 4.8,
-    reviews: 4470,
-    platforms: [
-      { name: "Novelol", url: "https://www.novelol.com/goodnovel/share?bid=31001271702&uid=169507596&l=bookDetail&sc=fxrw_0_bookDetail&rd=2&type=3" },
-    ],
-  },
-  {
-    title: "Captive of the Feral Lycan King",
-    cover: book5,
-    genre: "Dark Romance",
-    tags: ["Werewolf", "Dark Romance", "Paranormal", "Fantasy", "Lycan"],
-    tropes: ["captive romance", "wolfless heroine", "feral alpha", "forbidden desire", "dark king", "sacrifice"],
-    blurb: "She was sold to a monster… but what if he's the only one who can save her? Tessa was born wolfless, cast aside, and betrayed by the family who should have protected her. When she's offered as a sacrifice to the feared Feral Lycan King, everyone expects her to die like the others. But she doesn't. Against all odds, she survives his claim — and awakens something dangerous inside him. Something he refuses to let go. Now trapped in his dark world of power and madness, Tessa must fight to endure the beast who owns her… even as forbidden desire begins to burn between them. Yet shadows stir beyond the castle walls. Enemies whisper of war. And the greatest threat may not be the king who claimed her, but the secret buried deep within her soul.",
-    rating: 4.9,
-    reviews: 6120,
-    platforms: [
-      { name: "ReadInk", url: "https://m.readink.app/stories/68fb368b4427029f85b7e5bf/captive-of-the-feral-lycan-king?utm_source=af_app_invites&inviter_id=698d79f73b72ca2ec478e3af&inviter_af_id=1770879475244-4119544042700043792" },
+      { name: "GoodNovel", url: "https://www.goodnovel.com/book/99-TIMES-DIVORCED-My-Alpha-Husband-Wants-Me-Back_31001202998" },
     ],
   },
 ];
 
-
-// ─── READER RATINGS ─────────────────────────────────────────
-// These cards are generated from the published book data above.
-// They show platform ratings and review counts, not fabricated testimonials.
-export const reviews = books.map((book) => ({
-  name: book.title,
-  rating: book.rating,
-  reviewCount: book.reviews,
-  text: book.blurb,
-  ref: book.platforms[0]?.name ?? "Reader platform",
-  cover: book.cover,
-  url: book.platforms[0]?.url ?? "",
-  genre: book.genre,
-}));
+// ─── STORY REVIEW COPY ──────────────────────────────────────
+// Editorial, book-focused review copy in the original Midas Pen card format.
+// These are not platform ratings or attributed customer testimonials.
+export const reviews = [
+  { name: "Knotting My Bully On Ice", rating: 5, text: "Cole Martinez returns with a plan for revenge, but the power dynamic between him and Alan Thompson is anything but predictable. A tense MM hockey romance driven by old wounds and unexpected control.", ref: "Knotting My Bully On Ice: Scentless Obsession 2" },
+  { name: "Knotting My Bully On Ice", rating: 5, text: "The captain of the Rink Raiders thinks he has the upper hand. The story turns that assumption into its central hook, building a sharp, high-stakes romance around a former bully and the man who came back for him.", ref: "Knotting My Bully On Ice: Scentless Obsession 2" },
+  { name: "A Nerd For The Hockey Alpha", rating: 5, text: "Calla Evernight only wants to survive med school. Then Ronan Graymark calls her his mate, pulling her into a hidden world of wolves, ancient bloodlines and a bond neither of them can ignore.", ref: "A Nerd For The Hockey Alpha" },
+  { name: "A Nerd For The Hockey Alpha", rating: 5, text: "A hockey captain with a dying wolf and a heroine who never knew werewolves existed give this romance a strong paranormal mystery at its heart.", ref: "A Nerd For The Hockey Alpha" },
+  { name: "99 Times Divorced", rating: 5, text: "Jodie has spent years giving everything to a family that keeps choosing her sister. When she finally decides to leave her Alpha husband, a pregnancy changes the stakes and makes escape even more urgent.", ref: "99 Times Divorced: My Alpha Husband Wants Me Back" },
+  { name: "99 Times Divorced", rating: 5, text: "A werewolf marriage drama about betrayal, pack politics and a woman fighting to reclaim control of her future from a powerful Alpha who refuses to let her go.", ref: "99 Times Divorced: My Alpha Husband Wants Me Back" },
+] as const;
