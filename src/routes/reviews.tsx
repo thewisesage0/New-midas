@@ -9,7 +9,7 @@ export function ReviewsPage() {
         <EmberField count={25} />
         <div className="relative mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <SectionHeading eyebrow="// Signal from readers" title="Whispered in the dark." subtitle="Voices echoing through the cinematic halls of The House of Midas Pen." />
+            <SectionHeading eyebrow="// Signal from readers" title="Whispered in the dark." subtitle="Voices echoing through the cinematic halls of Yakira Springs." />
             <a href={BRAND.reviewUrl} target="_blank" rel="noreferrer" className="magnetic-glow group relative inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-8 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame-sm animate-pulse-glow">
               <span className="relative grid h-7 w-7 place-items-center rounded-full bg-flame/30 text-flame">★</span>
               Leave a Review
