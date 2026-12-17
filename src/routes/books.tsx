@@ -60,7 +60,6 @@ export function BooksPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent" />
                     <div className="absolute inset-0 border-2 border-flame opacity-0 group-hover:opacity-100 transition-opacity glow-flame rounded-lg" />
                     <span className="absolute top-4 left-4 font-tech text-[10px] text-flame bg-obsidian/70 rounded px-2 py-1">N° {String(i + 1).padStart(2, "0")}</span>
-                    <span className="absolute top-4 right-4 font-tech text-[10px] text-ivory bg-flame/80 rounded px-2 py-1">★ {book.rating}</span>
                   </div>
                   <div className="mt-5">
                     <p className="font-tech text-[10px] uppercase tracking-[0.3em] text-flame">{book.genre}</p>
@@ -88,10 +87,6 @@ export function BooksPage() {
             <div className="relative">
               <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame">{open.genre}</p>
               <h3 className="mt-3 font-display text-4xl md:text-5xl text-ivory tracking-wider leading-[0.9]">{open.title}</h3>
-              <div className="mt-4 flex items-center gap-3 text-flame text-glow-flame">
-                {Array.from({ length: 5 }).map((_, i) => (<span key={i} className={i < Math.round(open.rating) ? "" : "text-steel/30"}>★</span>))}
-                <span className="font-tech text-[10px] text-steel">{open.rating} • {open.reviews.toLocaleString()} reviews</span>
-              </div>
               <p className="mt-6 font-luxury italic text-lg text-ivory/85 leading-relaxed">"{open.blurb}"</p>
               <div className="mt-6">
                 <p className="font-tech text-[9px] uppercase tracking-[0.4em] text-steel mb-3">Tropes</p>
