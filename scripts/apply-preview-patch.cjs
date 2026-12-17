@@ -1,5 +1,5 @@
 const { execFileSync } = require("node:child_process");
-const { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } = require("node:fs");
+const { existsSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } = require("node:fs");
 const path = require("node:path");
 
 const root = process.cwd();
