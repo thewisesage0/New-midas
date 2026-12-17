@@ -47,9 +47,9 @@ export function HomePage() {
             <span className="block text-[18vw] md:text-[13rem] text-flame text-glow-flame mt-2">SPRINGS</span>
           </h1>
 
-          <p className="mt-8 font-luxury italic text-lg md:text-2xl text-steel tracking-wider">A Cinematic Storytelling Mansion</p>
+          <p className="mt-8 font-luxury italic text-lg md:text-2xl text-steel tracking-wider">Hockey romance. Dangerous bonds. Unforgettable stories.</p>
           <p className="mx-auto mt-6 max-w-xl font-sans text-sm md:text-base text-ivory/70 leading-relaxed">
-            Dark romance, werewolf fantasy, fated mates, revenge, and contemporary romance. Step into the worlds behind five Yakira Springs novels.
+            Explore Yakira Springs' hockey romances, werewolf worlds, and stories of desire, betrayal, and second chances.
           </p>
 
           <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-5">
@@ -71,7 +71,7 @@ export function HomePage() {
         <div className="flex animate-marquee whitespace-nowrap">
           {[...Array(2)].map((_, i) => (
             <div key={i} className="flex items-center gap-16 px-8">
-              {["Dark Fantasy", "Cinematic Romance", "Cyber Noir", "Mafia", "Werewolf Sagas", "Editorial Cover Design", "Yakira Springs"].map((t) => (
+              {["MM Hockey Romance", "Hockey & Werewolf Romance", "Fated Mates", "Alpha Romance", "Werewolf Romance", "Yakira Springs"].map((t) => (
                 <span key={t} className="font-display text-2xl tracking-[0.3em] text-ivory/60 flex items-center gap-16">
                   {t}
                   <span className="h-1 w-1 rounded-full bg-flame" />
@@ -107,10 +107,6 @@ export function HomePage() {
                       <div className="relative flex flex-col justify-center">
                         <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame">{b.genre}</p>
                         <h3 className="mt-3 font-display text-4xl md:text-6xl text-ivory tracking-wider leading-[0.9]">{b.title}</h3>
-                        <div className="mt-4 flex items-center gap-3 text-flame text-glow-flame">
-                          {Array.from({ length: 5 }).map((_, idx) => (<span key={idx} className={idx < Math.round(b.rating) ? "" : "text-steel/30"}>★</span>))}
-                          <span className="font-tech text-[10px] text-steel">{b.rating} • {b.reviews.toLocaleString()} reviews</span>
-                        </div>
                         <p className="mt-6 font-luxury italic text-base md:text-lg text-ivory/80 leading-relaxed max-w-xl">"{b.blurb}"</p>
                         <div className="mt-6 flex flex-wrap gap-2">
                           {b.tropes.slice(0, 4).map((t) => (<span key={t} className="font-tech text-[9px] uppercase tracking-widest text-ivory/70 border border-flame/20 rounded-full px-3 py-1">{t}</span>))}
@@ -153,43 +149,24 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* READER RATINGS PREVIEW */}
+      {/* REVIEWS PREVIEW */}
       <section className="relative py-32 px-6 bg-obsidian/50 overflow-hidden">
         <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="// Reader ratings"
-            title="Rated by readers."
-            subtitle="A closer look at the stories, ratings, and reading platforms behind the Yakira Springs library."
-            align="center"
-          />
+          <SectionHeading eyebrow="// Stories from the library" title="Whispered in the dark." subtitle="A few impressions from the worlds inside Yakira Springs' books." align="center" />
           <div className="mt-16 grid gap-6 md:grid-cols-3">
-            {reviews.slice(0, 3).map((r) => (
-              <article key={r.name} className="glass-dark overflow-hidden rounded-xl border border-flame/10 hover:border-flame/40 hover:-translate-y-1 transition-all">
-                <div className="flex gap-5 p-6">
-                  <div className="w-24 shrink-0 aspect-[2/3] overflow-hidden rounded-md border border-flame/20">
-                    <img src={r.cover} alt={r.name} loading="lazy" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{r.genre}</p>
-                    <h3 className="mt-2 font-display text-xl tracking-wider leading-tight text-ivory">{r.name}</h3>
-                    <div className="mt-3 flex gap-1 text-flame" aria-label={`Rated ${r.rating} out of 5`}>
-                      {Array.from({ length: 5 }).map((_, i) => (<span key={i} className={i < Math.round(r.rating) ? "" : "text-steel/30"}>★</span>))}
-                    </div>
-                    <p className="mt-1 font-tech text-[9px] uppercase tracking-wider text-steel">{r.rating.toFixed(1)} / 5 · {r.reviewCount.toLocaleString()} reviews</p>
-                  </div>
+            {reviews.slice(0, 3).map((r, i) => (
+              <div key={i} className="glass-dark p-8 rounded-xl border border-flame/10 hover:border-flame/40 hover:-translate-y-1 transition-all">
+                <div className="flex gap-1 text-flame text-glow-flame">{Array.from({ length: r.rating }).map((_, idx) => (<span key={idx}>★</span>))}</div>
+                <p className="mt-5 font-luxury italic text-ivory/90 leading-relaxed">"{r.text}"</p>
+                <div className="mt-6 pt-6 border-t border-border/50">
+                  <p className="font-display tracking-widest text-ivory">{r.name}</p>
+                  <p className="font-tech text-[10px] uppercase tracking-[0.3em] text-flame mt-1">{r.ref}</p>
                 </div>
-                <div className="px-6 pb-6">
-                  <p className="font-sans text-sm text-ivory/75 leading-relaxed">{r.text.slice(0, 170)}{r.text.length > 170 ? "…" : ""}</p>
-                  <a href={r.url} target="_blank" rel="noreferrer" className="mt-5 inline-flex font-tech text-[10px] uppercase tracking-widest text-flame hover:text-ivory transition-colors">
-                    Read on {r.ref} ↗
-                  </a>
-                </div>
-              </article>
+              </div>
             ))}
           </div>
-          <div className="text-center mt-12 flex flex-wrap justify-center gap-6">
-            <Link to="/reviews" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-ivory">All reader ratings →</Link>
-            <Link to="/books" className="font-tech text-xs uppercase tracking-widest text-steel hover:text-ivory">Explore the library →</Link>
+          <div className="text-center mt-12">
+            <Link to="/reviews" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-glow-flame">All reviews →</Link>
           </div>
         </div>
       </section>
