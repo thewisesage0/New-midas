@@ -18,7 +18,7 @@ export function SiteFooter() {
         <div className="grid gap-12 md:grid-cols-3">
           <div>
             <h3 className="font-display text-3xl tracking-[0.2em] text-ivory">
-              THE HOUSE OF<br /><span className="text-flame text-glow-flame">MIDAS PEN</span>
+              YAKIRA<br /><span className="text-flame text-glow-flame">SPRINGS</span>
             </h3>
             <p className="mt-4 font-tech text-[10px] uppercase text-flame tracking-[0.3em]">
               {BRAND.tagline}
@@ -54,7 +54,7 @@ export function SiteFooter() {
 
         <div className="mt-20 border-t border-border/40 pt-8 flex flex-col items-center gap-3">
           <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-steel/60">
-            © {new Date().getFullYear()} The House of Midas Pen. All rights reserved.
+            © {new Date().getFullYear()} Yakira Springs. All rights reserved.
           </p>
           <span className="font-luxury text-xs italic text-steel/50 tracking-wider">
             {BRAND.credit}
