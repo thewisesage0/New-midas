@@ -27,7 +27,7 @@ export const BRAND = {
   short: "YAKIRA SPRINGS",
   tagline: "A Cinematic Storytelling Universe",
   credit: "Designed by Zenthros Cover and Design / Ascendify",
-  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs,"),
+  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs, I would like to book a cover design."),
   reviewUrl: "https://g.page/r/midas-pen/review",
   email: "midaspen78@gmail.com",
   tiktok: "https://www.tiktok.com/@house_of_midaspen?_r=1&_t=ZN-96c3xSeosR4",
