@@ -27,7 +27,7 @@ export const BRAND = {
   short: "YAKIRA SPRINGS",
   tagline: "A Cinematic Storytelling Universe",
   credit: "Designed by Zenthros Cover and Design / Ascendify",
-  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs, I would like to book a cover design."),
+  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs, I'd like to know more about your books."),
   reviewUrl: "https://g.page/r/midas-pen/review",
   email: "midaspen78@gmail.com",
   tiktok: "https://www.tiktok.com/@house_of_midaspen?_r=1&_t=ZN-96c3xSeosR4",
@@ -36,17 +36,17 @@ export const BRAND = {
 
 // ─── ABOUT PAGE STATS ───────────────────────────────────────
 export const ABOUT_STATS = [
-  { value: "20000+", label: "Covers Designed" },
-  { value: "5",    label: "Published Novels" },
-  { value: "100%", label: "Made with Fire" },
+  { value: "5",       label: "Published Novels" },
+  { value: "21,830",  label: "Platform Reviews" },
+  { value: "4.8 / 5", label: "Average Reader Rating" },
 ] as const;
 
 // ─── ABOUT PAGE PILLARS ─────────────────────────────────────
 export const ABOUT_PILLARS = [
-  { title: "Vision",     desc: "Cinematic. Masculine. Quiet luxury with fire underneath." },
-  { title: "Method",     desc: "Story first. Light second. Typography last — and unforgiving." },
-  { title: "Tools",      desc: "Photoshop, After Effects, custom composites, original photography." },
-  { title: "Philosophy", desc: "A cover should make a reader stop breathing for half a second." },
+  { title: "Story worlds", desc: "Werewolf kingdoms, dangerous Alphas, forbidden bonds, and hidden destinies." },
+  { title: "Characters",   desc: "Survivors, rivals, second chances, and morally complicated love." },
+  { title: "Genres",       desc: "Paranormal romance, dark romance, fantasy, and contemporary sports romance." },
+  { title: "Reader promise", desc: "High-emotion plots, sharp turns, and cinematic scenes." },
 ] as const;
 
 // ─── BOOK TYPES ─────────────────────────────────────────────
@@ -142,13 +142,16 @@ export const books: Book[] = [
 ];
 
 
-// ─── REVIEWS ────────────────────────────────────────────────
-export const reviews = [
-  { name: "Amara V.",   rating: 5, text: "His covers feel like film posters. They hijack your scroll and refuse to let go.",                         ref: "Cover commission — Dark Romance" },
-  { name: "Kieran S.", rating: 5, text: "Yakira Springs turned my manuscript into something I was finally proud to publish. Cinematic doesn't even cover it.", ref: "Captive of the Feral Lycan King — Cover" },
-  { name: "Léa M.",    rating: 5, text: "Betrayed by Blood consumed me entirely. I read it twice in one sitting. Unforgettable.",                    ref: "Betrayed by Blood, Reborn in Fury — Reader" },
-  { name: "Tomás R.",  rating: 5, text: "They understand story before they open Photoshop. That's the difference.",                                  ref: "Cinematic Deluxe Tier" },
-  { name: "Iris H.",   rating: 5, text: "Every detail is intentional. Light, fog, typography — all of it serves the story.",                        ref: "Rise of the Dormant Hybrid — Cover" },
-  { name: "Dario P.",  rating: 5, text: "I can trust readers to judge my book with the cover he made.", ref: "Cover commission"},
-] as const;
-
+// ─── READER RATINGS ─────────────────────────────────────────
+// These cards are generated from the published book data above.
+// They show platform ratings and review counts, not fabricated testimonials.
+export const reviews = books.map((book) => ({
+  name: book.title,
+  rating: book.rating,
+  reviewCount: book.reviews,
+  text: book.blurb,
+  ref: book.platforms[0]?.name ?? "Reader platform",
+  cover: book.cover,
+  url: book.platforms[0]?.url ?? "",
+  genre: book.genre,
+}));
