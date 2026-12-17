@@ -23,11 +23,11 @@ import book5 from "@/assets/books/book-5.jpeg";
 
 // ─── BRAND ──────────────────────────────────────────────────
 export const BRAND = {
-  name: "The House of Midas Pen",
-  short: "MIDAS PEN",
+  name: "Yakira Springs",
+  short: "YAKIRA SPRINGS",
   tagline: "A Cinematic Storytelling Universe",
   credit: "Designed by Zenthros Cover and Design / Ascendify",
-  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello House of Midas Pen, I would like to book a cover design."),
+  whatsapp: "https://wa.me/2349121580470?text=" + encodeURIComponent("Hello Yakira Springs,"),
   reviewUrl: "https://g.page/r/midas-pen/review",
   email: "midaspen78@gmail.com",
   tiktok: "https://www.tiktok.com/@house_of_midaspen?_r=1&_t=ZN-96c3xSeosR4",
@@ -145,7 +145,7 @@ export const books: Book[] = [
 // ─── REVIEWS ────────────────────────────────────────────────
 export const reviews = [
   { name: "Amara V.",   rating: 5, text: "His covers feel like film posters. They hijack your scroll and refuse to let go.",                         ref: "Cover commission — Dark Romance" },
-  { name: "Kieran S.", rating: 5, text: "Midas Pen turned my manuscript into something I was finally proud to publish. Cinematic doesn't even cover it.", ref: "Captive of the Feral Lycan King — Cover" },
+  { name: "Kieran S.", rating: 5, text: "Yakira Springs turned my manuscript into something I was finally proud to publish. Cinematic doesn't even cover it.", ref: "Captive of the Feral Lycan King — Cover" },
   { name: "Léa M.",    rating: 5, text: "Betrayed by Blood consumed me entirely. I read it twice in one sitting. Unforgettable.",                    ref: "Betrayed by Blood, Reborn in Fury — Reader" },
   { name: "Tomás R.",  rating: 5, text: "They understand story before they open Photoshop. That's the difference.",                                  ref: "Cinematic Deluxe Tier" },
   { name: "Iris H.",   rating: 5, text: "Every detail is intentional. Light, fog, typography — all of it serves the story.",                        ref: "Rise of the Dormant Hybrid — Cover" },
