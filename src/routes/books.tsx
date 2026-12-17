@@ -34,7 +34,7 @@ export function BooksPage() {
       <section className="relative pt-40 pb-12 px-6 overflow-hidden border-b border-flame/10">
         <EmberField count={20} />
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading eyebrow="// The Library" title="Books from the dark." subtitle="Each story is built like a film: paced, lit, and layered. Step inside and let them burn." />
+          <SectionHeading eyebrow="// The Yakira Springs Library" title="Find your next story." subtitle="Three books. Three worlds. Start with the story that pulls you in." />
           <div className="relative mt-12 max-w-2xl">
             <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-flame/40 via-transparent to-flame/40 opacity-60 blur-lg" />
             <div className="relative glass-dark rounded-full border border-flame/30 flex items-center gap-3 px-6 py-4">
