@@ -1,20 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 import { books } from "@/data/site";
 import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
 
 const characters = [
-  { name: "Serena", book: "Rise of the Dormant Hybrid", role: "The wolfless heroine", description: "Hunted after the fall of her pack, Serena seeks refuge with Elyndor's most powerful Alpha while pursuing the truth behind her parents' deaths." },
-  { name: "Kaidon", book: "Rise of the Dormant Hybrid", role: "The powerful Alpha", description: "Serena's fated mate. Kaidon carries secrets that pull their story into a conflict far larger than revenge." },
-  { name: "The Reborn Luna", book: "Betrayed by Blood, Reborn in Fury", role: "The second-chance heroine", description: "Murdered after discovering her husband's betrayal, she is sent back to the day he proposed—and chooses to turn the story around." },
-  { name: "The Rival Alpha", book: "Betrayed by Blood, Reborn in Fury", role: "The unexpected ally", description: "A rival Alpha who has watched from the shadows, offering the heroine a dangerous alliance in her revenge." },
-  { name: "Vivienne", book: "The Hockey Alpha's Fake Girlfriend", role: "The guarded heroine", description: "A young woman trying to escape a painful home life whose unexpected connection with Rafael changes the course of her life." },
-  { name: "Rafael", book: "The Hockey Alpha's Fake Girlfriend", role: "The untouchable hockey alpha", description: "The boy everyone talks about and few truly know. His secrets make getting close to him a risk." },
-  { name: "Ciara", book: "Rejected by the Alpha Heir, Mated to His Rival Brother", role: "The rejected mate", description: "Rejected at the mating ball and abandoned in the snow, Ciara is rescued by the one person her world fears." },
-  { name: "Draven Stormclaw", book: "Rejected by the Alpha Heir, Mated to His Rival Brother", role: "The feared bastard son", description: "The notorious son who offers Ciara marriage after saving her, hiding a more protective side beneath his cold reputation." },
-  { name: "Tessa", book: "Captive of the Feral Lycan King", role: "The wolfless survivor", description: "Sold as a sacrifice to the Feral Lycan King, Tessa survives his claim and discovers something dangerous within herself." },
-  { name: "The Feral Lycan King", book: "Captive of the Feral Lycan King", role: "The feared ruler", description: "A king surrounded by power and madness whose connection to Tessa begins to awaken something he cannot control." },
+  { name: "Cole Martinez", book: "Knotting My Bully On Ice: Scentless Obsession 2", role: "Recessive Alpha · Rink Raiders captain", description: "Cole finally gets the chance to take revenge on his high-school bully, Alan Thompson. But his plan may be built on a mistaken assumption about who is really in control." },
+  { name: "Alan Thompson", book: "Knotting My Bully On Ice: Scentless Obsession 2", role: "The former bully", description: "Alan disappeared during his second year of college. When Cole gets the chance to confront him again, their old dynamic takes an unexpected turn." },
+  { name: "Calla Evernight", book: "A Nerd For The Hockey Alpha", role: "Med-school student", description: "Focused on surviving med school, Calla has no interest in romance or drama. She is not even a wolf—and has no idea werewolves exist—until Ronan calls her his mate." },
+  { name: "Ronan Graymark", book: "A Nerd For The Hockey Alpha", role: "Alpha · Icewolves hockey captain", description: "A star hockey player and Alpha whose wolf is dying. Calla may be the only person who can save him, drawing them both into secrets and ancient bloodlines." },
+  { name: "Jodie", book: "99 Times Divorced: My Alpha Husband Wants Me Back", role: "The wife choosing to leave", description: "After years of sacrificing her blood and happiness for her sister, Jodie decides to divorce her fated mate. A late pregnancy makes her fight to escape even more urgent." },
+  { name: "Alpha Calden Ballard", book: "99 Times Divorced: My Alpha Husband Wants Me Back", role: "Jodie's fated mate", description: "Calden has loved Jodie for years, but his actions repeatedly put Enid first. When Jodie prepares to leave, he refuses to let her go." },
+  { name: "Enid", book: "99 Times Divorced: My Alpha Husband Wants Me Back", role: "Jodie's sister", description: "Enid's illness has shaped Jodie's marriage and family life. Calden's willingness to do anything for her is at the heart of Jodie's painful choice." },
 ];
 
 export function CharactersPage() {
@@ -26,12 +22,8 @@ export function CharactersPage() {
           <SectionHeading
             eyebrow="// Character archive"
             title="Meet the people inside the stories."
-            subtitle="From wolfless heroines and dangerous Alphas to guarded lovers and unexpected rivals, explore the characters behind the Yakira Springs novels."
+            subtitle="Meet the hockey captains, unlikely mates, and women fighting to reclaim their futures in Yakira Springs' novels."
           />
-          <div className="mt-7 flex items-center gap-3 text-steel">
-            <Sparkles size={15} className="text-flame" />
-            <p className="font-tech text-[9px] uppercase tracking-[0.2em]">Profiles are based on the published story descriptions. AI character conversations are not active on this preview yet.</p>
-          </div>
         </div>
       </section>
 
@@ -58,7 +50,7 @@ export function CharactersPage() {
                       <p className="font-tech text-[9px] uppercase tracking-[0.25em] text-steel">From the novel</p>
                       <p className="mt-2 font-display text-lg tracking-wider text-ivory">{book.title}</p>
                       <Link to="/books" className="mt-4 inline-flex font-tech text-[9px] uppercase tracking-widest text-flame hover:text-ivory transition-colors">
-                        Explore the library →
+                        Explore the book →
                       </Link>
                     </div>
                   </div>
