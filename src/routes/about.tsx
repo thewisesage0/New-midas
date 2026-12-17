@@ -12,12 +12,12 @@ export function AboutPage() {
       <div className="relative mx-auto max-w-7xl grid gap-16 lg:grid-cols-[1fr_1.2fr] items-center">
         <div className="relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-flame/30 glow-flame">
-            <img src={portrait} alt="The House of Midas Pen" loading="lazy" className="h-full w-full object-cover" />
+            <img src={portrait} alt="Yakira Springs" loading="lazy" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
           </div>
           <div className="absolute -bottom-6 -right-6 glass-dark rounded-lg px-5 py-3 border border-flame/30">
             <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame">Est. MMXXV</p>
-            <p className="font-display text-xl tracking-wider text-ivory">House of Midas Pen</p>
+            <p className="font-display text-xl tracking-wider text-ivory">Yakira Springs</p>
           </div>
         </div>
 
@@ -26,7 +26,7 @@ export function AboutPage() {
 
           <div className="mt-10 space-y-6 font-sans text-base text-ivory/80 leading-relaxed">
             <p>
-              We are <span className="text-flame font-semibold">The House of Midas Pen</span> — a cinematic
+              We are <span className="text-flame font-semibold">Yakira Springs</span> — a cinematic
               storytelling studio of authors, cover designers and story architects. We build worlds
               that feel like film: lit with intention, paced like a long held breath, ending with a quiet detonation.
             </p>
