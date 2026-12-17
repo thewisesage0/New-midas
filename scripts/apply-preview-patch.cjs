@@ -15,6 +15,5 @@ if (existsSync(partsDir)) {
     execFileSync("tar", ["-xzf", archive, "-C", root], { stdio: "inherit" });
     unlinkSync(archive);
     rmSync(partsDir, { recursive: true, force: true });
-    execFileSync("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], { stdio: "inherit" });
   }
 }
