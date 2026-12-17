@@ -4,73 +4,61 @@ import { EmberField } from "@/components/EmberField";
 import { reviews } from "@/data/site";
 
 export function ReviewsPage() {
-  const totalReviews = reviews.reduce((sum, item) => sum + item.reviewCount, 0);
-  const weightedRating = totalReviews
-    ? reviews.reduce((sum, item) => sum + item.rating * item.reviewCount, 0) / totalReviews
-    : 0;
-
-  const stats = [
-    { value: String(reviews.length), label: "Published novels" },
-    { value: totalReviews.toLocaleString(), label: "Platform reviews" },
-    { value: `${weightedRating.toFixed(1)} / 5`, label: "Weighted average rating" },
-  ];
-
   return (
     <>
       <section className="relative pt-40 pb-16 px-6 overflow-hidden border-b border-flame/10">
         <EmberField count={25} />
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading
-            eyebrow="// Reader ratings"
-            title="Stories readers return to."
-            subtitle="Ratings and review counts for the five novels in the Yakira Springs library."
-          />
-          <div className="mt-12 grid gap-4 sm:grid-cols-3">
-            {stats.map((stat) => (
-              <div key={stat.label} className="glass-dark rounded-xl border border-flame/15 p-6">
-                <p className="font-display text-4xl md:text-5xl text-flame text-glow-flame">{stat.value}</p>
-                <p className="mt-2 font-tech text-[9px] uppercase tracking-[0.25em] text-steel">{stat.label}</p>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <SectionHeading
+              eyebrow="// Stories from the library"
+              title="Whispered in the dark."
+              subtitle="Book-focused impressions from the worlds of Yakira Springs."
+            />
+            <Link to="/books" className="magnetic-glow group relative inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-8 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame-sm animate-pulse-glow">
+              <span className="relative grid h-7 w-7 place-items-center rounded-full bg-flame/30 text-flame">✦</span>
+              Explore the Books
+              <span className="text-flame group-hover:translate-x-1 transition-transform">→</span>
+            </Link>
           </div>
         </div>
       </section>
 
       <section className="py-24 px-6 overflow-hidden">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-6 md:grid-cols-2">
-            {reviews.map((book, i) => (
-              <article
-                key={book.name}
-                className="group glass-dark overflow-hidden rounded-xl border border-flame/15 hover:border-flame/50 transition-all duration-500"
-                style={{ animationDelay: `${i * 70}ms` }}
-              >
-                <div className="grid grid-cols-[112px_1fr] sm:grid-cols-[160px_1fr] gap-5 p-5 sm:p-7">
-                  <div className="aspect-[2/3] overflow-hidden rounded-md border border-flame/25">
-                    <img src={book.cover} alt={book.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+          <div className="flex animate-marquee gap-6 whitespace-nowrap mb-16">
+            {[...reviews, ...reviews].map((r, i) => (
+              <div key={i} className="inline-flex items-center gap-4 glass-dark rounded-full border border-flame/15 px-8 py-4 shrink-0">
+                <span className="text-flame">★★★★★</span>
+                <span className="font-luxury italic text-ivory/80 text-sm">"{r.text.slice(0, 60)}..."</span>
+                <span className="font-tech text-[10px] text-flame uppercase tracking-widest">— {r.ref}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r, i) => (
+              <article key={i} className="group relative glass-dark p-8 rounded-xl border border-flame/15 hover:border-flame/50 hover:-translate-y-2 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4" style={{ animationDelay: `${i * 80}ms` }}>
+                <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-flame to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="flex justify-between items-start">
+                  <div className="flex gap-1 text-flame text-glow-flame">
+                    {Array.from({ length: r.rating }).map((_, idx) => (<span key={idx} className="inline-block animate-in zoom-in-50" style={{ animationDelay: `${idx * 100}ms` }}>★</span>))}
                   </div>
-                  <div className="min-w-0 flex flex-col">
-                    <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{book.genre}</p>
-                    <h2 className="mt-2 font-display text-2xl sm:text-3xl tracking-wider leading-tight text-ivory">{book.name}</h2>
-                    <div className="mt-4 flex items-center gap-2 text-flame" aria-label={`Rated ${book.rating} out of 5`}>
-                      <span className="tracking-widest">★★★★★</span>
-                      <span className="font-tech text-[10px] text-steel">{book.rating.toFixed(1)} / 5</span>
-                    </div>
-                    <p className="mt-1 font-tech text-[9px] uppercase tracking-wider text-steel">{book.reviewCount.toLocaleString()} platform reviews</p>
-                    <p className="mt-4 font-sans text-sm text-ivory/75 leading-relaxed line-clamp-4">{book.text}</p>
-                    <a href={book.url} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 font-tech text-[10px] uppercase tracking-widest text-flame hover:text-ivory transition-colors">
-                      Read on {book.ref} <span>↗</span>
-                    </a>
-                  </div>
+                  <span className="font-tech text-[10px] text-steel">N° {String(i + 1).padStart(2, "0")}</span>
+                </div>
+                <p className="mt-6 font-luxury italic text-lg text-ivory leading-relaxed">"{r.text}"</p>
+                <div className="mt-8 pt-6 border-t border-border/50 flex items-center justify-between gap-4">
+                  <p className="font-display tracking-widest text-ivory">{r.name}</p>
+                  <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame text-right">{r.ref}</p>
                 </div>
               </article>
             ))}
           </div>
 
           <div className="mt-20 text-center">
-            <p className="font-luxury italic text-steel text-lg mb-6">Find the story that stays with you.</p>
+            <p className="font-luxury italic text-steel text-lg mb-6">Find the story that feels like yours.</p>
             <Link to="/books" className="magnetic-glow group inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-10 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame">
-              Explore all books <span className="text-flame group-hover:translate-x-1 transition-transform">→</span>
+              Discover Yakira's Books <span className="text-flame group-hover:translate-x-1 transition-transform">→</span>
             </Link>
           </div>
         </div>
