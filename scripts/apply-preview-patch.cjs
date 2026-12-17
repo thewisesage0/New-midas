@@ -6,7 +6,7 @@ const root = process.cwd();
 const partsDir = path.join(root, ".yakira-preview-patch");
 if (existsSync(partsDir)) {
   const parts = readdirSync(partsDir)
-    .filter((name) => /^\\d{3}(?:-\\d{3})?\\.txt$/.test(name))
+    .filter((name) => name.endsWith(".txt"))
     .sort();
   if (parts.length) {
     const base64 = parts.map((name) => readFileSync(path.join(partsDir, name), "utf8")).join("");
