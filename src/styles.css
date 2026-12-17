@@ -45,15 +45,15 @@
   --radius: 0.25rem;
   --background: oklch(0.04 0.005 20);
   --foreground: oklch(0.96 0.005 80);
-  --card: oklch(0.08 0.01 20);
+  --card: #010306;
   --card-foreground: oklch(0.96 0.005 80);
   --popover: oklch(0.06 0.01 20);
   --popover-foreground: oklch(0.96 0.005 80);
   --primary: oklch(0.62 0.24 28);
   --primary-foreground: oklch(0.98 0 0);
-  --secondary: oklch(0.14 0.01 20);
+  --secondary: #080B0F;
   --secondary-foreground: oklch(0.96 0.005 80);
-  --muted: oklch(0.12 0.005 20);
+  --muted: #050609;
   --muted-foreground: oklch(0.62 0.01 80);
   --accent: oklch(0.62 0.24 28);
   --accent-foreground: oklch(0.98 0 0);
@@ -63,19 +63,19 @@
   --input: oklch(0.14 0.01 20);
   --ring: oklch(0.62 0.24 28);
 
-  --flame: oklch(0.64 0.25 28);
-  --ember: oklch(0.55 0.22 25);
+  --flame: #3F87F8;
+  --ember: #2563EB;
   --obsidian: oklch(0.06 0.005 20);
   --gunmetal: oklch(0.22 0.01 250);
   --ivory: oklch(0.96 0.005 80);
   --steel: oklch(0.55 0.01 250);
 
-  --gradient-flame: linear-gradient(135deg, oklch(0.64 0.25 28), oklch(0.45 0.2 22));
+  --gradient-flame: linear-gradient(135deg, var(--flame), var(--ember));
   --gradient-obsidian: linear-gradient(180deg, oklch(0.04 0.005 20), oklch(0.08 0.01 20));
-  --gradient-radial-ember: radial-gradient(circle at 50% 50%, oklch(0.62 0.24 28 / 30%), transparent 60%);
+  --gradient-radial-ember: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--flame) 30%, transparent), transparent 60%);
 
-  --shadow-flame: 0 0 40px oklch(0.62 0.24 28 / 35%), 0 0 80px oklch(0.62 0.24 28 / 15%);
-  --shadow-flame-sm: 0 0 20px oklch(0.62 0.24 28 / 40%);
+  --shadow-flame: 0 0 40px color-mix(in srgb, var(--flame) 35%, transparent), 0 0 80px color-mix(in srgb, var(--flame) 15%, transparent);
+  --shadow-flame-sm: 0 0 20px color-mix(in srgb, var(--flame) 40%, transparent);
   --shadow-deep: 0 30px 60px -20px oklch(0 0 0 / 80%);
 }
 
@@ -110,10 +110,10 @@
 
   .glow-flame { box-shadow: var(--shadow-flame); }
   .glow-flame-sm { box-shadow: var(--shadow-flame-sm); }
-  .text-glow-flame { text-shadow: 0 0 20px oklch(0.62 0.24 28 / 60%), 0 0 40px oklch(0.62 0.24 28 / 30%); }
+  .text-glow-flame { text-shadow: 0 0 20px color-mix(in srgb, var(--flame) 60%, transparent), 0 0 40px color-mix(in srgb, var(--flame) 30%, transparent); }
 
   .glass-dark {
-    background: oklch(0.08 0.01 20 / 80%);
+    background: color-mix(in srgb, var(--card) 82%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
@@ -163,8 +163,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 15px oklch(0.62 0.24 28 / 40%); }
-  50% { box-shadow: 0 0 30px oklch(0.62 0.24 28 / 70%); }
+  0%, 100% { box-shadow: 0 0 15px color-mix(in srgb, var(--flame) 40%, transparent); }
+  50% { box-shadow: 0 0 30px color-mix(in srgb, var(--flame) 70%, transparent); }
 }
 
 @keyframes flicker {
