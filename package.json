@@ -27,7 +27,10 @@
     "react-dom": "^19.2.0",
     "tailwind-merge": "^3.5.0",
     "zustand": "^5.0.13",
-    "html-to-image": "1.11.13"
+    "html-to-image": "1.11.13",
+    "fflate": "0.8.4",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.2.1",
