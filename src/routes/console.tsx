@@ -1,0 +1,215 @@
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
+import { AuthWall } from "@/components/AuthWall";
+
+const db = supabase as any;
+type BookRow = { id: string; slug: string; title: string; subtitle: string | null; genre: string; short_blurb: string; description: string; tags: string[]; cover_path: string | null; external_reading_url: string | null; publication_status: string; is_for_sale: boolean; price_minor: number | null; currency: string; is_published: boolean; is_featured: boolean; manuscript_path: string | null };
+type CharacterRow = { id: string; book_id: string | null; name: string; slug: string; role_label: string; description: string; persona_prompt: string; greeting: string; avatar_path: string | null; is_active: boolean; sort_order: number };
+
+function AuthorConsole() {
+  const { user, profile, role } = useAuth();
+  const [tab, setTab] = useState<"overview" | "books" | "characters">("overview");
+  const [books, setBooks] = useState<BookRow[]>([]);
+  const [characters, setCharacters] = useState<CharacterRow[]>([]);
+  const [selectedBook, setSelectedBook] = useState<string>("");
+  const [selectedCharacter, setSelectedCharacter] = useState<string>("");
+  const [bookForm, setBookForm] = useState({ title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", cover_path: "", external_reading_url: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
+  const [characterForm, setCharacterForm] = useState({ book_id: "", name: "", slug: "", role_label: "", description: "", persona_prompt: "", greeting: "The story is yours. What would you like to know?", avatar_path: "", is_active: true, sort_order: "0" });
+  const [manuscript, setManuscript] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    const [{ data: bookRows, error: bookError }, { data: characterRows, error: characterError }] = await Promise.all([
+      db.from("books").select("*").order("created_at", { ascending: false }),
+      db.from("ai_characters").select("*").order("sort_order"),
+    ]);
+    if (bookError || characterError) { setError(bookError?.message || characterError?.message || "Could not load console data."); return; }
+    setBooks((bookRows ?? []) as BookRow[]);
+    setCharacters((characterRows ?? []) as CharacterRow[]);
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const currentBook = useMemo(() => books.find(book => book.id === selectedBook) ?? null, [books, selectedBook]);
+  const currentCharacter = useMemo(() => characters.find(character => character.id === selectedCharacter) ?? null, [characters, selectedCharacter]);
+
+  function editBook(book: BookRow | null) {
+    setSelectedBook(book?.id ?? "");
+    setBookForm(book ? {
+      title: book.title, slug: book.slug, subtitle: book.subtitle ?? "", genre: book.genre, short_blurb: book.short_blurb,
+      description: book.description, tags: (book.tags ?? []).join(", "), cover_path: book.cover_path ?? "",
+      external_reading_url: book.external_reading_url ?? "", publication_status: book.publication_status,
+      is_for_sale: book.is_for_sale, price: book.price_minor == null ? "" : String(book.price_minor / 100),
+      currency: book.currency || "NGN", is_published: book.is_published, is_featured: book.is_featured,
+    } : { title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", cover_path: "", external_reading_url: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
+    setManuscript(null); setNotice(""); setError("");
+  }
+
+  function editCharacter(character: CharacterRow | null) {
+    setSelectedCharacter(character?.id ?? "");
+    setCharacterForm(character ? {
+      book_id: character.book_id ?? "", name: character.name, slug: character.slug, role_label: character.role_label,
+      description: character.description, persona_prompt: character.persona_prompt, greeting: character.greeting,
+      avatar_path: character.avatar_path ?? "", is_active: character.is_active, sort_order: String(character.sort_order),
+    } : { book_id: "", name: "", slug: "", role_label: "", description: "", persona_prompt: "", greeting: "The story is yours. What would you like to know?", avatar_path: "", is_active: true, sort_order: String(characters.length) });
+    setNotice(""); setError("");
+  }
+
+  async function saveBook(event: FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    setBusy(true); setError(""); setNotice("");
+    const payload = {
+      title: bookForm.title.trim(), slug: bookForm.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+      subtitle: bookForm.subtitle.trim() || null, genre: bookForm.genre.trim() || "Romance",
+      short_blurb: bookForm.short_blurb.trim(), description: bookForm.description.trim(),
+      tags: bookForm.tags.split(",").map(tag => tag.trim()).filter(Boolean),
+      cover_path: bookForm.cover_path.trim() || null, external_reading_url: bookForm.external_reading_url.trim() || null,
+      publication_status: bookForm.publication_status, is_for_sale: bookForm.is_for_sale,
+      price_minor: bookForm.price ? Math.round(Number(bookForm.price) * 100) : null,
+      currency: bookForm.currency, is_published: bookForm.is_published, is_featured: bookForm.is_featured,
+      author_id: user.id, author_name: profile?.display_name || "Yakira Springs",
+    };
+    const result = selectedBook
+      ? await db.from("books").update(payload).eq("id", selectedBook).select("id").single()
+      : await db.from("books").insert(payload).select("id").single();
+    if (result.error) { setError(result.error.message); setBusy(false); return; }
+    const bookId = result.data.id as string;
+    if (manuscript) {
+      const ext = manuscript.name.toLowerCase().endsWith(".epub") ? "epub" : manuscript.name.toLowerCase().endsWith(".pdf") ? "pdf" : "";
+      if (!ext) { setError("Upload a PDF or ePub file."); setBusy(false); return; }
+      const path = `${user.id}/${bookId}/${Date.now()}-${manuscript.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const { error: uploadError } = await db.storage.from("book-manuscripts").upload(path, manuscript, { upsert: true, contentType: ext === "pdf" ? "application/pdf" : "application/epub+zip" });
+      if (uploadError) { setError("Book details saved, but manuscript upload failed: " + uploadError.message); setBusy(false); await load(); return; }
+      const { error: pathError } = await db.from("books").update({ manuscript_path: path }).eq("id", bookId);
+      if (pathError) { setError("Manuscript uploaded but its path could not be saved: " + pathError.message); setBusy(false); return; }
+    }
+    setNotice("Book saved.");
+    await load();
+    setSelectedBook(bookId);
+    setBusy(false);
+  }
+
+  async function saveCharacter(event: FormEvent) {
+    event.preventDefault();
+    if (!user) return;
+    setBusy(true); setError(""); setNotice("");
+    const payload = {
+      book_id: characterForm.book_id || null, name: characterForm.name.trim(),
+      slug: characterForm.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+      role_label: characterForm.role_label.trim(), description: characterForm.description.trim(),
+      persona_prompt: characterForm.persona_prompt.trim(), greeting: characterForm.greeting.trim(),
+      avatar_path: characterForm.avatar_path.trim() || null, is_active: characterForm.is_active,
+      sort_order: Number(characterForm.sort_order) || 0,
+    };
+    const result = selectedCharacter
+      ? await db.from("ai_characters").update(payload).eq("id", selectedCharacter)
+      : await db.from("ai_characters").insert(payload);
+    if (result.error) setError(result.error.message);
+    else { setNotice("Character saved."); await load(); }
+    setBusy(false);
+  }
+
+  async function uploadManuscript(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
+    if (!file) return;
+    const valid = file.name.toLowerCase().endsWith(".pdf") || file.name.toLowerCase().endsWith(".epub");
+    if (!valid) { setError("Choose a PDF or ePub file."); event.target.value = ""; return; }
+    if (file.size > 40 * 1024 * 1024) { setError("File must be 40 MB or smaller."); event.target.value = ""; return; }
+    setManuscript(file); setError(""); event.target.value = "";
+  }
+
+  if (role !== "author") return <section className="min-h-[70vh] pt-40 px-6 text-center"><h1 className="font-display text-4xl text-ivory">Author access only.</h1><p className="mt-3 text-sm text-steel">This console is reserved for the Yakira Springs author account.</p><Link to="/group-chat" className="mt-7 inline-flex text-flame">Back to the reader room →</Link></section>;
+
+  return (
+    <section className="min-h-[80vh] pt-36 pb-24 px-5">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div><Link to="/" className="inline-flex items-center gap-2 font-tech text-[9px] uppercase tracking-widest text-steel hover:text-flame"><ArrowLeft size={12} /> Website</Link><p className="mt-5 font-tech text-[9px] uppercase tracking-[0.35em] text-flame">Yakira Springs · Author console</p><h1 className="mt-2 font-display text-4xl md:text-6xl tracking-wider text-ivory">The author's desk.</h1><p className="mt-2 text-sm text-ivory/55">Manage your library and the characters who live inside it.</p></div>
+          <div className="rounded-full border border-flame/25 bg-flame/10 px-4 py-2 font-tech text-[9px] uppercase tracking-widest text-flame">Author account</div>
+        </div>
+
+        <div className="mt-9 flex flex-wrap gap-2 border-b border-ivory/10 pb-3">
+          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[9px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-flame/50 bg-flame/15 text-ivory" : "border-ivory/10 text-steel hover:text-ivory"}`}><Icon size={14} />{item.label}</button>; })}
+        </div>
+
+        {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-200">{error}</p>}
+        {notice && <p role="status" className="mt-5 rounded-xl border border-flame/20 bg-flame/10 px-4 py-3 text-sm text-flame">{notice}</p>}
+
+        {tab === "overview" && <div className="mt-8">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "AI characters", value: characters.length, icon: Bot }, { label: "Active characters", value: characters.filter(c => c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="glass-dark rounded-2xl border border-flame/15 p-6"><Icon size={18} className="text-flame" /><p className="mt-5 font-display text-4xl text-ivory">{card.value}</p><p className="mt-1 font-tech text-[9px] uppercase tracking-widest text-steel">{card.label}</p></div>; })}
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <button onClick={() => { setTab("books"); editBook(null); }} className="rounded-2xl border border-ivory/10 bg-card/70 p-6 text-left hover:border-flame/40"><BookOpen className="text-flame" /><h2 className="mt-4 font-display text-2xl text-ivory">Add a book</h2><p className="mt-2 text-xs text-steel">Create a new title, edit its details, attach a manuscript and set its price.</p></button>
+            <button onClick={() => { setTab("characters"); editCharacter(null); }} className="rounded-2xl border border-ivory/10 bg-card/70 p-6 text-left hover:border-flame/40"><Bot className="text-flame" /><h2 className="mt-4 font-display text-2xl text-ivory">Create a character</h2><p className="mt-2 text-xs text-steel">Add a character profile, voice, story context and opening greeting.</p></button>
+          </div>
+          <div className="mt-6 rounded-2xl border border-ivory/10 p-6"><h2 className="font-display text-2xl text-ivory">Reader community</h2><p className="mt-2 text-sm text-steel">Review and answer lasting reader questions from the Q&A board.</p><Link to="/questions" className="mt-4 inline-flex text-xs text-flame">Open reader Q&A →</Link></div>
+        </div>}
+
+        {tab === "books" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="rounded-2xl border border-ivory/10 bg-card/60 p-4">
+            <button onClick={() => editBook(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-flame/40 bg-flame/10 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory"><Plus size={14} /> New book</button>
+            <div className="space-y-2">{books.map(book => <button key={book.id} onClick={() => editBook(book)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedBook === book.id ? "border-flame/40 bg-flame/10" : "border-transparent hover:border-ivory/10 hover:bg-white/[0.03]"}`}><p className="text-sm text-ivory">{book.title}</p><p className="mt-1 text-[10px] text-steel">{book.is_published ? "Published" : "Draft"} · {book.publication_status}</p></button>)}</div>
+          </aside>
+          <form onSubmit={saveBook} className="rounded-2xl border border-ivory/10 bg-card/50 p-5 md:p-7">
+            <div className="flex items-center justify-between gap-3"><h2 className="font-display text-3xl text-ivory">{selectedBook ? "Edit book" : "Create book"}</h2>{currentBook && <span className="text-[10px] text-steel">ID · {currentBook.id.slice(0,8)}</span>}</div>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <Field label="Title"><input required value={bookForm.title} onChange={e => setBookForm(v => ({...v,title:e.target.value}))} className="console-input" /></Field>
+              <Field label="URL slug"><input required value={bookForm.slug} onChange={e => setBookForm(v => ({...v,slug:e.target.value}))} placeholder="my-book-title" className="console-input" /></Field>
+              <Field label="Subtitle"><input value={bookForm.subtitle} onChange={e => setBookForm(v => ({...v,subtitle:e.target.value}))} className="console-input" /></Field>
+              <Field label="Genre"><input value={bookForm.genre} onChange={e => setBookForm(v => ({...v,genre:e.target.value}))} className="console-input" /></Field>
+              <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option><option value="GBP">GBP</option></select></Field>
+              <Field label="Price"><input type="number" min="0" step="0.01" value={bookForm.price} onChange={e => setBookForm(v => ({...v,price:e.target.value}))} placeholder="0.00" className="console-input" /></Field>
+              <Field label="Cover image URL or storage path"><input value={bookForm.cover_path} onChange={e => setBookForm(v => ({...v,cover_path:e.target.value}))} className="console-input" /></Field>
+              <Field label="External reading link"><input type="url" value={bookForm.external_reading_url} onChange={e => setBookForm(v => ({...v,external_reading_url:e.target.value}))} className="console-input" /></Field>
+              <Field label="Publication status"><select value={bookForm.publication_status} onChange={e => setBookForm(v => ({...v,publication_status:e.target.value}))} className="console-input"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></Field>
+              <Field label="Tags (comma-separated)"><input value={bookForm.tags} onChange={e => setBookForm(v => ({...v,tags:e.target.value}))} className="console-input" /></Field>
+              <div className="md:col-span-2"><Field label="Short blurb"><textarea rows={2} value={bookForm.short_blurb} onChange={e => setBookForm(v => ({...v,short_blurb:e.target.value}))} className="console-input" /></Field></div>
+              <div className="md:col-span-2"><Field label="Full description"><textarea rows={5} value={bookForm.description} onChange={e => setBookForm(v => ({...v,description:e.target.value}))} className="console-input" /></Field></div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_for_sale",label:"For sale"},{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-blue-500" />{item.label}</label>)}</div>
+            <div className="mt-6 rounded-xl border border-dashed border-flame/30 bg-flame/[0.04] p-4"><p className="font-tech text-[9px] uppercase tracking-widest text-flame">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ivory"><Upload size={16} className="text-flame" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[10px] text-steel">Private author-only storage. Maximum 40 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[10px] text-steel">Stored: {currentBook.manuscript_path}</p>}</div>
+            <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
+          </form>
+        </div>}
+
+        {tab === "characters" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="rounded-2xl border border-ivory/10 bg-card/60 p-4">
+            <button onClick={() => editCharacter(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-flame/40 bg-flame/10 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory"><Plus size={14} /> New character</button>
+            <div className="space-y-2">{characters.map(character => <button key={character.id} onClick={() => editCharacter(character)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedCharacter === character.id ? "border-flame/40 bg-flame/10" : "border-transparent hover:border-ivory/10 hover:bg-white/[0.03]"}`}><p className="text-sm text-ivory">{character.name}</p><p className="mt-1 text-[10px] text-steel">{character.role_label || "Character"} · {character.is_active ? "Visible" : "Hidden"}</p></button>)}</div>
+          </aside>
+          <form onSubmit={saveCharacter} className="rounded-2xl border border-ivory/10 bg-card/50 p-5 md:p-7">
+            <h2 className="font-display text-3xl text-ivory">{selectedCharacter ? "Edit AI character" : "Create AI character"}</h2>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <Field label="Name"><input required value={characterForm.name} onChange={e => setCharacterForm(v => ({...v,name:e.target.value}))} className="console-input" /></Field>
+              <Field label="URL slug"><input required value={characterForm.slug} onChange={e => setCharacterForm(v => ({...v,slug:e.target.value}))} className="console-input" /></Field>
+              <Field label="Role / tagline"><input value={characterForm.role_label} onChange={e => setCharacterForm(v => ({...v,role_label:e.target.value}))} className="console-input" /></Field>
+              <Field label="Linked book"><select value={characterForm.book_id} onChange={e => setCharacterForm(v => ({...v,book_id:e.target.value}))} className="console-input"><option value="">No linked book</option>{books.map(book => <option key={book.id} value={book.id}>{book.title}</option>)}</select></Field>
+              <div className="md:col-span-2"><Field label="Character bio"><textarea rows={3} value={characterForm.description} onChange={e => setCharacterForm(v => ({...v,description:e.target.value}))} className="console-input" /></Field></div>
+              <div className="md:col-span-2"><Field label="Character knowledge & personality prompt"><textarea required rows={6} value={characterForm.persona_prompt} onChange={e => setCharacterForm(v => ({...v,persona_prompt:e.target.value}))} placeholder="Describe the character's voice, knowledge, boundaries, story facts and how they speak…" className="console-input" /></Field></div>
+              <div className="md:col-span-2"><Field label="Opening greeting"><textarea rows={2} value={characterForm.greeting} onChange={e => setCharacterForm(v => ({...v,greeting:e.target.value}))} className="console-input" /></Field></div>
+              <Field label="Avatar URL or storage path"><input value={characterForm.avatar_path} onChange={e => setCharacterForm(v => ({...v,avatar_path:e.target.value}))} className="console-input" /></Field>
+              <Field label="Display order"><input type="number" value={characterForm.sort_order} onChange={e => setCharacterForm(v => ({...v,sort_order:e.target.value}))} className="console-input" /></Field>
+            </div>
+            <label className="mt-5 inline-flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={characterForm.is_active} onChange={e => setCharacterForm(v => ({...v,is_active:e.target.checked}))} className="accent-blue-500" /> Show this character to signed-in readers</label>
+            <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button></div>
+          </form>
+        </div>}
+      </div>
+    </section>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="block"><span className="mb-2 block font-tech text-[8px] uppercase tracking-widest text-steel">{label}</span>{children}</label>;
+}
+
+export function ConsolePage() {
+  return <AuthWall><AuthorConsole /></AuthWall>;
+}
