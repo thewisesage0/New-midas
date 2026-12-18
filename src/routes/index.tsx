@@ -8,7 +8,6 @@ import { books, reviews, BRAND } from "@/data/site";
 export function HomePage() {
   const featured = books.filter((b) => b.featured);
   const [active, setActive] = useState(0);
-  const [mouse, setMouse] = useState({ x: 50, y: 50 });
   useEffect(() => {
     if (!featured.length) return;
     const id = setInterval(() => setActive((a) => (a + 1) % featured.length), 5500);
@@ -18,22 +17,16 @@ export function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section
-        className="relative grain min-h-screen overflow-hidden flex items-center justify-center"
-        onMouseMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          setMouse({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-        }}
-      >
+      <section className="relative grain min-h-screen overflow-hidden flex items-center justify-center">
         <div className="absolute inset-0">
-          <img src={heroImg} alt="" className="h-full w-full object-cover animate-slow-zoom opacity-90" />
+          <img src={heroImg} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-cover animate-slow-zoom opacity-90" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/40 to-background" />
           <div
             className="absolute inset-0 transition-[background] duration-300"
-            style={{ background: `radial-gradient(600px circle at ${mouse.x}% ${mouse.y}%, color-mix(in srgb, var(--flame) 25%, transparent), transparent 60%)` }}
+            style={{ background: "radial-gradient(600px circle at 50% 45%, color-mix(in srgb, var(--flame) 20%, transparent), transparent 60%)" }}
           />
         </div>
-        <EmberField count={50} />
+        <EmberField count={18} />
 
         <div className="relative z-10 mx-auto max-w-6xl px-6 text-center">
           <div className="flex items-center justify-center gap-3 mb-8">
@@ -101,7 +94,7 @@ export function HomePage() {
                     style={{ opacity: isActive ? 1 : 0, transform: `translateX(${offset * 60}px) scale(${isActive ? 1 : 0.95})`, filter: isActive ? "blur(0)" : "blur(8px)", pointerEvents: isActive ? "auto" : "none", zIndex: isActive ? 10 : 1 }}>
                     <div className="glass-dark relative grid md:grid-cols-[1fr_1.4fr] gap-10 p-8 md:p-12 border border-flame/20 rounded-2xl overflow-hidden">
                       <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-flame/30 glow-flame">
-                        <img src={b.cover} alt={b.title} className="h-full w-full object-cover" />
+                        <img src={isActive ? b.cover : undefined} alt={b.title} loading={isActive ? "eager" : "lazy"} fetchPriority={isActive ? "high" : "low"} decoding="async" className="h-full w-full object-cover" />
                         <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
                       </div>
                       <div className="relative flex flex-col justify-center">
