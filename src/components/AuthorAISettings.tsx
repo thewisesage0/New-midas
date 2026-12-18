@@ -2,7 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { BadgeCheck, BookOpen, Eye, EyeOff, FileText, KeyRound, LockKeyhole, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
-import { extractManuscriptText, splitIntoChapters } from "@/lib/ai-book-ingest";
+import { extractManuscriptText, hasChapterHeadings, splitIntoChapters } from "@/lib/ai-book-ingest";
 
 const db = supabase as any;
 type BookOption = { id: string; title: string };
@@ -16,7 +16,7 @@ export function AuthorAISettings() {
   const [books, setBooks] = useState<BookOption[]>([]);
   const [bookId, setBookId] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [sourceInfo, setSourceInfo] = useState<{ file_name: string; chapter_count: number; indexed_at: string } | null>(null);
+  const [sourceInfo, setSourceInfo] = useState<{ file_name: string; chapter_count: number; indexed_at: string; spoiler_safe: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -44,8 +44,8 @@ export function AuthorAISettings() {
   useEffect(() => {
     if (!bookId) { setSourceInfo(null); return; }
     let alive = true;
-    db.from("book_ai_sources").select("file_name,chapter_count,indexed_at").eq("book_id", bookId).maybeSingle()
-      .then(({ data }: { data: { file_name: string; chapter_count: number; indexed_at: string } | null }) => {
+    db.from("book_ai_sources").select("file_name,chapter_count,indexed_at,spoiler_safe").eq("book_id", bookId).maybeSingle()
+      .then(({ data }: { data: { file_name: string; chapter_count: number; indexed_at: string; spoiler_safe: boolean } | null }) => {
         if (alive) setSourceInfo(data);
       });
     return () => { alive = false; };
@@ -91,7 +91,10 @@ export function AuthorAISettings() {
     let newPath = "";
     try {
       const extracted = await extractManuscriptText(file);
+      const safeHeadings = hasChapterHeadings(extracted);
       const chapters = splitIntoChapters(extracted);
+      const chapterNumbers = chapters.map(item => item.chapter_number).filter(value => value > 0 && value < 999999);
+      const safeChapterCount = safeHeadings && chapterNumbers.length ? Math.max(...chapterNumbers) : 0;
       const extension = file.name.split(".").pop()?.toLowerCase() || "txt";
       const mimeType = file.type || (
         extension === "pdf" ? "application/pdf" :
@@ -129,7 +132,8 @@ export function AuthorAISettings() {
         storage_path: newPath,
         file_name: file.name,
         mime_type: mimeType,
-        chapter_count: new Set(chapters.map(item => item.chapter_number)).size,
+        chapter_count: safeChapterCount,
+        spoiler_safe: safeChapterCount > 0,
         indexed_at: new Date().toISOString(),
         uploaded_by: user.id,
       });
@@ -140,10 +144,13 @@ export function AuthorAISettings() {
       }
       setSourceInfo({
         file_name: file.name,
-        chapter_count: new Set(chapters.map(item => item.chapter_number)).size,
+        chapter_count: safeChapterCount,
         indexed_at: new Date().toISOString(),
+        spoiler_safe: safeChapterCount > 0,
       });
-      setNotice(`Manuscript indexed: ${chapters.length} text sections across ${new Set(chapters.map(item => item.chapter_number)).size} chapter headings. Reader chats can now use the chapter boundary.`);
+      setNotice(safeChapterCount > 0
+        ? `Manuscript indexed: ${chapters.length} text sections across ${safeChapterCount} chapters. Reader chats will only receive chapters up to the reader's selected progress.`
+        : "Manuscript text was saved for author mode, but no chapter headings were detected. Reader chat stays locked until a chapter-structured manuscript is uploaded.");
       setFile(null);
     } catch (caught) {
       if (newPath) await db.storage.from("book-manuscripts").remove([newPath]);
@@ -181,7 +188,8 @@ export function AuthorAISettings() {
           <p className="text-[10px] text-steel">Maximum 20 MB. Chapter headings such as “Chapter 1” or “Chapter One” are detected automatically. A file without chapter headings is treated as one section.</p>
           <button disabled={busy || !bookId || !file} className="inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-6 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/25 disabled:opacity-40">{busy ? "Reading and indexing…" : "Upload and index book →"}</button>
         </form>
-        {sourceInfo && <div className="mt-6 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4"><div className="flex items-center gap-2 text-emerald-300"><BadgeCheck size={15} /><span className="font-tech text-[9px] uppercase tracking-widest">Manuscript indexed</span></div><p className="mt-2 break-words text-sm text-ivory">{sourceInfo.file_name}</p><p className="mt-1 text-[10px] text-steel">{sourceInfo.chapter_count} chapters / sections · {new Date(sourceInfo.indexed_at).toLocaleDateString()}</p></div>}
+        {sourceInfo && <div className="mt-6 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4"><div className="flex items-center gap-2 text-emerald-300"><BadgeCheck size={15} /><span className="font-tech text-[9px] uppercase tracking-widest">Manuscript indexed</span></div><p className="mt-2 break-words text-sm text-ivory">{sourceInfo.file_name}</p><p className="mt-1 text-[10px] text-steel">{sourceInfo.chapter_count > 0 ? `${sourceInfo.chapter_count} chapters · ` : "Chapter structure not detected · "}{new Date(sourceInfo.indexed_at).toLocaleDateString()}</p>
+          <p className={`mt-2 text-[10px] ${sourceInfo.spoiler_safe ? "text-emerald-300" : "text-amber-200"}`}>{sourceInfo.spoiler_safe ? "Reader spoiler guard ready" : "Reader AI locked until chapter headings are detected"}</p></div>}
       </section>
 
       {error && <p role="alert" className="xl:col-span-2 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-200">{error}</p>}
