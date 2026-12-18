@@ -206,7 +206,7 @@ function AuthorConsole() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, children }: { label: string; children: import("react").ReactNode }) {
   return <label className="block"><span className="mb-2 block font-tech text-[8px] uppercase tracking-widest text-steel">{label}</span>{children}</label>;
 }
 
