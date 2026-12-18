@@ -44,7 +44,7 @@ async function extractPdf(file: File) {
     pages.push(lines);
     page.cleanup();
   }
-  await document.destroy();
+  await task.destroy();
   return pages.join("\n\n");
 }
 
@@ -138,8 +138,10 @@ function chapterNumberFromHeading(heading: string, fallback: number) {
     if (total > 0 && total < 1000) return total;
   }
   const words = heading.toLowerCase().replace(/^chapter\s+/, "").match(/[a-z]+/g) || [];
-  const tens = wordNumbers[words[0]] || 0;
-  const ones = wordNumbers[words[1]] || 0;
+  const firstWord = words[0] ?? "";
+  const secondWord = words[1] ?? "";
+  const tens = wordNumbers[firstWord] || 0;
+  const ones = wordNumbers[secondWord] || 0;
   if (tens && tens >= 20 && tens % 10 === 0 && ones > 0 && ones < 10) return tens + ones;
   if (tens > 0) return tens;
   return fallback;
