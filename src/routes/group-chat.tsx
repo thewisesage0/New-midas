@@ -245,7 +245,7 @@ function ReaderRoom() {
               </div>
               <div className="mt-8 border-t border-ivory/10 pt-5">
                 <p className="font-tech text-[8px] uppercase tracking-[0.3em] text-steel">Keep the room kind</p>
-                <p className="mt-3 text-[11px] leading-relaxed text-ivory/55">Mark spoilers, respect other readers and keep discussions welcoming. Messages are temporary and clear when you refresh or leave.</p>
+                <p className="mt-3 text-[11px] leading-relaxed text-ivory/55">Mark spoilers. Keep discussions respectful.</p>
                 <Link to="/questions" className="mt-4 inline-flex items-center gap-2 text-[11px] text-flame hover:text-ivory"><CircleHelp size={13} /> Ask a lasting question</Link>
               </div>
             </div>
@@ -290,13 +290,12 @@ function ReaderRoom() {
                   <button type="button" aria-label="Attachments are not enabled" title="Attachments are not enabled in the temporary room" className="grid h-10 w-8 shrink-0 place-items-center text-steel/60"><Paperclip size={17} /></button>
                   <button type="submit" disabled={!draft.trim() || !connected || sending} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-flame text-white shadow-[0_0_22px_rgba(63,135,248,0.25)] hover:brightness-110 disabled:opacity-30"><Send size={17} /></button>
                 </form>
-                <p className="mt-2 px-2 text-center text-[9px] text-steel/70">Enter to send · Shift + Enter for a new line · temporary room, no message archive</p>
+                <p className="mt-2 px-2 text-center text-[9px] text-steel/70">Enter to send · Shift + Enter for a new line</p>
               </div>
-              <div className="border-t border-ivory/10 px-4 py-3 text-center"><p className="font-tech text-[8px] uppercase tracking-[0.18em] text-steel/60">Want a reader community like this for your stories? DM Ascendify.</p></div>
+              <div className="border-t border-ivory/10 px-4 py-3 text-center"><p className="font-tech text-[8px] uppercase tracking-[0.18em] text-steel/60">Want a reader community like this for your stories? DM Zenthros.</p></div>
             </div>
           </div>
         </div>
-        <p className="mt-4 text-center text-[10px] text-steel/60">Only people currently connected can see messages. Refreshing or leaving clears your local chat view.</p>
       </div>
     </section>
   );
