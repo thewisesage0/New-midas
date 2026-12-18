@@ -110,6 +110,24 @@ Deno.serve(async (request: Request) => {
       if (apiKey.length < 25 || apiKey.length > 1000 || !apiKey.startsWith("sk-")) {
         return respond({ error: "That does not look like an OpenAI API key. Paste the secret key beginning with sk-." }, 400);
       }
+      let modelListResponse: Response;
+      try {
+        modelListResponse = await fetch("https://api.openai.com/v1/models", {
+          headers: { "Authorization": `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(15000),
+        });
+      } catch {
+        return respond({ error: "Could not reach OpenAI to verify this key. Check the connection and try again." }, 502);
+      }
+      const modelList = await modelListResponse.json().catch(() => ({}));
+      if (!modelListResponse.ok) {
+        return respond({ error: "OpenAI rejected this API key. Check that it is active and copied correctly." }, 400);
+      }
+      const modelAvailable = Array.isArray(modelList.data) && modelList.data.some((model: any) => model?.id === MODEL);
+      if (!modelAvailable) {
+        return respond({ error: "This key is valid, but its OpenAI project does not currently list the selected character model. Check project access and API permissions." }, 400);
+      }
+
       const { error } = await admin.rpc("set_yakira_ai_key", { p_actor_id: user.id, p_secret: apiKey });
       if (error) {
         console.error("AI key Vault save failed:", error.message);
