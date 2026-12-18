@@ -33,9 +33,10 @@ export function SiteFooter() {
             <p className="font-tech text-[10px] uppercase text-flame mb-5 tracking-[0.3em]">Connect</p>
             <ul className="space-y-3 font-sans text-sm text-ivory/80">
               <li><a href={`mailto:${BRAND.email}`} className="hover:text-flame transition-colors">{BRAND.email}</a></li>
-              <li><a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">WhatsApp — Reader Enquiries</a></li>
-              <li><a href={BRAND.tiktok} className="hover:text-flame transition-colors">Tiktok — @midas.pen</a></li>
-              <li><a href={BRAND.novelflow} className="hover:text-flame transition-colors">Novelflow — House Page</a></li>
+              <li><a href={BRAND.facebookPage} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">Facebook — Yakira Springs Page ↗</a></li>
+              <li><a href={BRAND.facebookPersonal} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">Facebook — Personal Profile ↗</a></li>
+              <li><a href={BRAND.goodnovel} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">GoodNovel — Author Profile ↗</a></li>
+              <li><a href={BRAND.tiktok} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">TikTok — @house_of_midaspen ↗</a></li>
             </ul>
           </div>
         </div>
