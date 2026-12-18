@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail, LockKeyhole, UserRound, Chrome } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -7,7 +7,6 @@ import { useAuth } from "@/contexts/AuthContext";
 type Mode = "signin" | "signup";
 
 export function AuthPage() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const params = new URLSearchParams(window.location.search);
   const rawNext = params.get("next") || "/group-chat";
