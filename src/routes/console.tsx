@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { AuthorAISettings } from "@/components/AuthorAISettings";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
@@ -11,7 +12,7 @@ type CharacterRow = { id: string; book_id: string | null; name: string; slug: st
 
 function AuthorConsole() {
   const { user, profile, role } = useAuth();
-  const [tab, setTab] = useState<"overview" | "books" | "characters">("overview");
+  const [tab, setTab] = useState<"overview" | "books" | "characters" | "ai">("overview");
   const [books, setBooks] = useState<BookRow[]>([]);
   const [characters, setCharacters] = useState<CharacterRow[]>([]);
   const [selectedBook, setSelectedBook] = useState<string>("");
@@ -135,7 +136,7 @@ function AuthorConsole() {
         </div>
 
         <div className="mt-9 flex flex-wrap gap-2 border-b border-ivory/10 pb-3">
-          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[9px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-flame/50 bg-flame/15 text-ivory" : "border-ivory/10 text-steel hover:text-ivory"}`}><Icon size={14} />{item.label}</button>; })}
+          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[9px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-flame/50 bg-flame/15 text-ivory" : "border-ivory/10 text-steel hover:text-ivory"}`}><Icon size={14} />{item.label}</button>; })}
         </div>
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-200">{error}</p>}
@@ -143,7 +144,7 @@ function AuthorConsole() {
 
         {tab === "overview" && <div className="mt-8">
           <div className="grid gap-4 sm:grid-cols-3">
-            {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "AI characters", value: characters.length, icon: Bot }, { label: "Active characters", value: characters.filter(c => c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="glass-dark rounded-2xl border border-flame/15 p-6"><Icon size={18} className="text-flame" /><p className="mt-5 font-display text-4xl text-ivory">{card.value}</p><p className="mt-1 font-tech text-[9px] uppercase tracking-widest text-steel">{card.label}</p></div>; })}
+            {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "Characters available", value: characters.filter(c => c.is_active).length, icon: Bot }, { label: "Hidden characters", value: characters.filter(c => !c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="glass-dark rounded-2xl border border-flame/15 p-6"><Icon size={18} className="text-flame" /><p className="mt-5 font-display text-4xl text-ivory">{card.value}</p><p className="mt-1 font-tech text-[9px] uppercase tracking-widest text-steel">{card.label}</p></div>; })}
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <button onClick={() => { setTab("books"); editBook(null); }} className="rounded-2xl border border-ivory/10 bg-card/70 p-6 text-left hover:border-flame/40"><BookOpen className="text-flame" /><h2 className="mt-4 font-display text-2xl text-ivory">Add a book</h2><p className="mt-2 text-xs text-steel">Create a new title, edit its details, attach a manuscript and set its price.</p></button>
@@ -151,6 +152,8 @@ function AuthorConsole() {
           </div>
           <div className="mt-6 rounded-2xl border border-ivory/10 p-6"><h2 className="font-display text-2xl text-ivory">Reader community</h2><p className="mt-2 text-sm text-steel">Review and answer lasting reader questions from the Q&A board.</p><Link to="/questions" className="mt-4 inline-flex text-xs text-flame">Open reader Q&A →</Link></div>
         </div>}
+
+        {tab === "ai" && <AuthorAISettings />}
 
         {tab === "books" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="rounded-2xl border border-ivory/10 bg-card/60 p-4">
@@ -192,7 +195,7 @@ function AuthorConsole() {
               <Field label="Role / tagline"><input value={characterForm.role_label} onChange={e => setCharacterForm(v => ({...v,role_label:e.target.value}))} className="console-input" /></Field>
               <Field label="Linked book"><select value={characterForm.book_id} onChange={e => setCharacterForm(v => ({...v,book_id:e.target.value}))} className="console-input"><option value="">No linked book</option>{books.map(book => <option key={book.id} value={book.id}>{book.title}</option>)}</select></Field>
               <div className="md:col-span-2"><Field label="Character bio"><textarea rows={3} value={characterForm.description} onChange={e => setCharacterForm(v => ({...v,description:e.target.value}))} className="console-input" /></Field></div>
-              <div className="md:col-span-2"><Field label="Character knowledge & personality prompt"><textarea required rows={6} value={characterForm.persona_prompt} onChange={e => setCharacterForm(v => ({...v,persona_prompt:e.target.value}))} placeholder="Describe the character's voice, knowledge, boundaries, story facts and how they speak…" className="console-input" /></Field></div>
+              <div className="md:col-span-2"><Field label="Personality, voice and character prompt"><textarea required rows={6} value={characterForm.persona_prompt} onChange={e => setCharacterForm(v => ({...v,persona_prompt:e.target.value}))} placeholder="Describe the character's voice, knowledge, boundaries, story facts and how they speak…" className="console-input" /></Field></div>
               <div className="md:col-span-2"><Field label="Opening greeting"><textarea rows={2} value={characterForm.greeting} onChange={e => setCharacterForm(v => ({...v,greeting:e.target.value}))} className="console-input" /></Field></div>
               <Field label="Avatar URL or storage path"><input value={characterForm.avatar_path} onChange={e => setCharacterForm(v => ({...v,avatar_path:e.target.value}))} className="console-input" /></Field>
               <Field label="Display order"><input type="number" value={characterForm.sort_order} onChange={e => setCharacterForm(v => ({...v,sort_order:e.target.value}))} className="console-input" /></Field>
