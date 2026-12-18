@@ -8,7 +8,7 @@ import { AuthWall } from "@/components/AuthWall";
 type ChatLine = { id: string; role: "user" | "assistant"; content: string; createdAt: string };
 type CharacterMeta = {
   id: string; name: string; slug: string; role_label: string; greeting: string;
-  book: { id: string; title: string }; chapterCount: number; aiConfigured: boolean; isAuthor: boolean;
+  book: { id: string; title: string }; chapterCount: number; spoilerSafe: boolean; aiConfigured: boolean; isAuthor: boolean;
 };
 
 function CharacterChat() {
@@ -109,9 +109,9 @@ function CharacterChat() {
           {loading && <div className="grid min-h-[55vh] place-items-center font-tech text-[9px] uppercase tracking-widest text-flame">Preparing character…</div>}
           {!loading && error && !meta && <p className="p-8 text-center text-sm text-red-300">{error}</p>}
           {!loading && meta && !meta.aiConfigured && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">The AI is being connected.</h2><p className="mt-3 text-sm text-steel">Character conversations open when the author adds the API key in the Author Console.</p></div>}
-          {!loading && meta?.aiConfigured && meta.chapterCount < 1 && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">The book needs to be indexed.</h2><p className="mt-3 text-sm text-steel">The author needs to upload this book in the Author Console before its character can answer questions from it.</p></div>}
+          {!loading && meta?.aiConfigured && meta.chapterCount < 1 && !isAuthor && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">Reader spoiler protection is not ready.</h2><p className="mt-3 text-sm text-steel">The author needs to upload a manuscript with clear chapter headings before readers can chat. This prevents the character from receiving later chapters by mistake.</p></div>}
 
-          {!loading && meta?.aiConfigured && meta.chapterCount > 0 && !started && !isAuthor && <div className="mx-auto max-w-lg px-6 py-16">
+          {!loading && meta?.aiConfigured && meta.spoilerSafe && meta.chapterCount > 0 && !started && !isAuthor && <div className="mx-auto max-w-lg px-6 py-16">
             <div className="text-center"><BookOpen size={26} className="mx-auto text-flame" /><p className="mt-5 font-tech text-[9px] uppercase tracking-widest text-flame">Before you begin</p><h2 className="mt-2 font-display text-3xl text-ivory">Where are you in the story?</h2><p className="mt-3 text-sm text-steel">Tell the character the latest chapter you've finished. Replies will use story material only up to that point.</p></div>
             <form onSubmit={startReaderChat} className="mt-8 rounded-2xl border border-flame/20 bg-black/20 p-5">
               <label className="block font-tech text-[9px] uppercase tracking-widest text-steel">Latest chapter completed</label>
@@ -122,7 +122,7 @@ function CharacterChat() {
             </form>
           </div>}
 
-          {!loading && meta?.aiConfigured && meta.chapterCount > 0 && started && <div className="flex min-h-[58vh] flex-col">
+          {!loading && meta?.aiConfigured && (meta.chapterCount > 0 || isAuthor) && started && <div className="flex min-h-[58vh] flex-col">
             <div className="border-b border-ivory/10 px-4 py-3 text-center"><span className="inline-flex items-center gap-2 font-tech text-[8px] uppercase tracking-widest text-emerald-300"><ShieldCheck size={12} /> {isAuthor ? "Author mode · Full story access" : `Spoiler guard · Up to chapter ${chapter}`}</span></div>
             <div className="flex-1 space-y-4 px-3 sm:px-6 py-6">
               {messages.map(item => <div key={item.id} className={`flex ${item.role === "user" ? "justify-end" : "justify-start"}`}>
