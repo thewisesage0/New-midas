@@ -31,7 +31,7 @@ function buildBookContext(rows: any[], isAuthor: boolean) {
     if (remaining <= 0) break;
     const content = String(row.content || "").trim();
     if (!content) continue;
-    const clipped = content.slice(-remaining);
+    const clipped = content.slice(0, remaining);
     parts.push(`[Chapter ${row.chapter_number} · ${row.chapter_title || "Untitled"} · part ${row.part_number}]\n${clipped}`);
     remaining -= clipped.length;
   }
@@ -77,7 +77,7 @@ Deno.serve(async (request: Request) => {
       if (!character || (!character.is_active && !isAuthor)) return respond({ error: "That character is not available." }, 404);
       const [{ data: book, error: bookError }, { data: source }, { data: configured, error: configError }] = await Promise.all([
         admin.from("books").select("id,title,short_blurb,is_published").eq("id", character.book_id).maybeSingle(),
-        admin.from("book_ai_sources").select("chapter_count").eq("book_id", character.book_id).maybeSingle(),
+        admin.from("book_ai_sources").select("chapter_count,spoiler_safe").eq("book_id", character.book_id).maybeSingle(),
         admin.rpc("yakira_ai_key_configured"),
       ]);
       if (bookError) throw bookError;
@@ -91,6 +91,7 @@ Deno.serve(async (request: Request) => {
         greeting: character.greeting,
         book: { id: book.id, title: book.title, short_blurb: book.short_blurb },
         chapterCount: source?.chapter_count || 0,
+        spoilerSafe: Boolean(source?.spoiler_safe),
         aiConfigured: Boolean(configured),
         isAuthor,
       });
@@ -137,12 +138,21 @@ Deno.serve(async (request: Request) => {
       if (keyError) throw keyError;
       if (!apiKey) return respond({ error: "The author has not connected an AI API key yet." }, 503);
 
-      const [{ data: book, error: bookError }, { data: profile }] = await Promise.all([
+      const [{ data: book, error: bookError }, { data: profile }, { data: source, error: sourceError }] = await Promise.all([
         admin.from("books").select("id,title,description,short_blurb,is_published").eq("id", character.book_id).maybeSingle(),
         admin.from("profiles").select("username,display_name").eq("id", user.id).maybeSingle(),
+        admin.from("book_ai_sources").select("chapter_count,spoiler_safe").eq("book_id", character.book_id).maybeSingle(),
       ]);
       if (bookError) throw bookError;
+      if (sourceError) throw sourceError;
       if (!book || (!book.is_published && !isAuthor)) return respond({ error: "This story is not available for reader chat yet." }, 404);
+      if (!source) return respond({ error: "The author needs to upload this book in AI Settings first." }, 409);
+      if (!isAuthor && (!source.spoiler_safe || source.chapter_count < 1)) {
+        return respond({ error: "Reader chat is locked until this manuscript has a detectable chapter structure. Please ask the author to upload a chapter-labelled version." }, 409);
+      }
+      if (!isAuthor && chapterNumber > source.chapter_count) {
+        return respond({ error: "Choose a chapter within the indexed manuscript." }, 400);
+      }
 
       const { data: chapterRows, error: chapterError } = await admin
         .from("ai_book_chapters")
