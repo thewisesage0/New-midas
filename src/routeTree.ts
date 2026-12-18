@@ -10,6 +10,7 @@ import { AuthPage } from "@/routes/auth";
 import { ProfilePage } from "@/routes/profile";
 import { QuestionsPage } from "@/routes/questions";
 import { ConsolePage } from "@/routes/console";
+import { CharacterChatPage } from "@/routes/character-chat";
 import { NotFoundPage } from "@/routes/not-found";
 
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage });
@@ -24,6 +25,7 @@ const authRoute = createRoute({ getParentRoute: () => rootRoute, path: "/auth", 
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", component: ProfilePage });
 const questionsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/questions", component: QuestionsPage });
 const consoleRoute = createRoute({ getParentRoute: () => rootRoute, path: "/console", component: ConsolePage });
+const characterChatRoute = createRoute({ getParentRoute: () => rootRoute, path: "/character-chat", component: CharacterChatPage });
 
 export const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -36,4 +38,5 @@ export const routeTree = rootRoute.addChildren([
   profileRoute,
   questionsRoute,
   consoleRoute,
+  characterChatRoute,
 ]);
