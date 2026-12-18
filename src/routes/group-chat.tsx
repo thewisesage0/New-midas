@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { toPng } from "html-to-image";
 import { ArrowLeft, Camera, Check, CircleHelp, Copy, LogOut, MessageCircle, MoreHorizontal, Paperclip, Send, Smile, Users, Wifi, WifiOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
@@ -197,6 +196,7 @@ function ReaderRoom() {
     if (!captureRef.current) return;
     setNotice(""); setError("");
     try {
+      const { toPng } = await import("html-to-image");
       const dataUrl = await toPng(captureRef.current, { cacheBust: true, pixelRatio: 2, backgroundColor: "#05070b" });
       const link = document.createElement("a");
       link.href = dataUrl;
