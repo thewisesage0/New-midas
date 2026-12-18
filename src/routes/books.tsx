@@ -56,7 +56,7 @@ export function BooksPage() {
               {filtered.map((book, i) => (
                 <article key={book.title} className="group relative animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${i * 80}ms` }}>
                   <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-flame/20 bg-card">
-                    <img src={book.cover} alt={book.title} loading="lazy" className="h-full w-full object-cover transition-all duration-700 group-hover:scale-110" />
+                    <img src={book.cover} alt={book.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-all duration-700 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent" />
                     <div className="absolute inset-0 border-2 border-flame opacity-0 group-hover:opacity-100 transition-opacity glow-flame rounded-lg" />
                     <span className="absolute top-4 left-4 font-tech text-[10px] text-flame bg-obsidian/70 rounded px-2 py-1">N° {String(i + 1).padStart(2, "0")}</span>
@@ -82,7 +82,7 @@ export function BooksPage() {
           <div onClick={(e) => e.stopPropagation()} className="glass-dark relative w-full max-w-5xl rounded-2xl border border-flame/30 p-6 md:p-10 grid md:grid-cols-[1fr_1.4fr] gap-10 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-500">
             <EmberField count={12} />
             <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-flame/40 glow-flame">
-              <img src={open.cover} alt={open.title} className="h-full w-full object-cover" />
+              <img src={open.cover} alt={open.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             </div>
             <div className="relative">
               <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame">{open.genre}</p>
