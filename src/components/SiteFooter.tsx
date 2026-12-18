@@ -6,6 +6,7 @@ const links = [
   { l: "Books",      to: "/books" },
   { l: "Characters", to: "/characters" },
   { l: "Group Chat", to: "/group-chat" },
+  { l: "Reader Q&A", to: "/questions" },
   { l: "Reviews",    to: "/reviews" },
   { l: "About",   to: "/about" },
 ] as const;
