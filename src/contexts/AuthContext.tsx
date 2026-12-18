@@ -48,28 +48,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
 
-    const applySession = async (next: Session | null) => {
+    // Initial session check happens outside the auth event callback.
+    void supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
-      setSession(next);
-      if (next?.user) {
-        try {
-          await loadProfile(next.user.id);
-        } catch {
-          if (alive) {
-            setProfile(null);
-            setRole("reader");
-          }
-        }
+      setSession(data.session);
+      if (data.session?.user) {
+        try { await loadProfile(data.session.user.id); }
+        catch { if (alive) { setProfile(null); setRole("reader"); } }
       } else {
         setProfile(null);
         setRole("reader");
       }
       if (alive) setLoading(false);
-    };
+    });
 
-    void supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    // Do not await database requests inside onAuthStateChange: defer profile
+    // loading until the Supabase auth callback has returned.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
-      void applySession(next);
+      if (!alive) return;
+      setSession(next);
+      setLoading(false);
+      if (next?.user) {
+        window.setTimeout(() => { if (alive) void loadProfile(next.user.id); }, 0);
+      } else {
+        setProfile(null);
+        setRole("reader");
+      }
     });
 
     return () => {
