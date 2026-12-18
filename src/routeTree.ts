@@ -6,6 +6,10 @@ import { ReviewsPage } from "@/routes/reviews";
 import { AboutPage } from "@/routes/about";
 import { CharactersPage } from "@/routes/characters";
 import { GroupChatPage } from "@/routes/group-chat";
+import { AuthPage } from "@/routes/auth";
+import { ProfilePage } from "@/routes/profile";
+import { QuestionsPage } from "@/routes/questions";
+import { ConsolePage } from "@/routes/console";
 import { NotFoundPage } from "@/routes/not-found";
 
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage });
@@ -16,6 +20,10 @@ const reviewsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/revi
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/about", component: AboutPage });
 const charactersRoute = createRoute({ getParentRoute: () => rootRoute, path: "/characters", component: CharactersPage });
 const groupChatRoute = createRoute({ getParentRoute: () => rootRoute, path: "/group-chat", component: GroupChatPage });
+const authRoute = createRoute({ getParentRoute: () => rootRoute, path: "/auth", component: AuthPage });
+const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", component: ProfilePage });
+const questionsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/questions", component: QuestionsPage });
+const consoleRoute = createRoute({ getParentRoute: () => rootRoute, path: "/console", component: ConsolePage });
 
 export const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -24,4 +32,8 @@ export const routeTree = rootRoute.addChildren([
   aboutRoute,
   charactersRoute,
   groupChatRoute,
+  authRoute,
+  profileRoute,
+  questionsRoute,
+  consoleRoute,
 ]);
