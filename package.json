@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "postinstall": "node scripts/apply-preview-patch.cjs"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@supabase/supabase-js": "2.46.0",
