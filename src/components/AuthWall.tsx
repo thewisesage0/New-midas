@@ -21,7 +21,7 @@ export function AuthWall({ children }: { children: ReactNode }) {
           <h1 className="mt-3 font-display text-4xl md:text-5xl tracking-wider text-ivory">Your place is waiting.</h1>
           <p className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed text-ivory/65">Create a free reader account or sign in to join the conversation and meet the characters behind the stories.</p>
           <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
-            <Link to="/auth" search={{ next: pathname || "/group-chat" }} className="inline-flex items-center justify-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[10px] uppercase tracking-[0.2em] text-ivory hover:bg-flame/25 transition-colors">Sign up / Sign in <Sparkles size={14} /></Link>
+            <a href={`/auth?next=${next}`} className="inline-flex items-center justify-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[10px] uppercase tracking-[0.2em] text-ivory hover:bg-flame/25 transition-colors">Sign up / Sign in <Sparkles size={14} /></a>
             <Link to="/books" className="inline-flex items-center justify-center rounded-full border border-ivory/20 px-7 py-3.5 font-tech text-[10px] uppercase tracking-[0.2em] text-ivory/75 hover:border-flame hover:text-ivory transition-colors">Explore books</Link>
           </div>
         </div>
