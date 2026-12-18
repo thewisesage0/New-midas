@@ -190,7 +190,7 @@ Deno.serve(async (request: Request) => {
       const aiResponse = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
         headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, instructions, input, max_output_tokens: 700, store: false }),
+        body: JSON.stringify({ model: MODEL, reasoning: { effort: "low" }, instructions, input, max_output_tokens: 700, store: false }),
         signal: AbortSignal.timeout(50000),
       });
       const responseData = await aiResponse.json().catch(() => ({}));
