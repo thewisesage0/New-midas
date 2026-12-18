@@ -182,3 +182,26 @@
 .animate-pulse-glow { animation: pulse-glow 2.5s ease-in-out infinite; }
 .animate-flicker { animation: flicker 3s ease-in-out infinite; }
 .animate-marquee { animation: marquee 30s linear infinite; }
+
+/* Author console form controls */
+.console-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--ivory) 12%, transparent);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 28%);
+  padding: 0.8rem 0.9rem;
+  color: var(--ivory);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.console-input:focus {
+  border-color: color-mix(in srgb, var(--flame) 65%, transparent);
+  background: rgb(0 0 0 / 40%);
+}
+.console-input::placeholder { color: color-mix(in srgb, var(--steel) 75%, transparent); }
+.console-input option { background: #0b1017; color: var(--ivory); }
