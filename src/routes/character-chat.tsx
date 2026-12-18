@@ -108,11 +108,11 @@ function CharacterChat() {
 
           {loading && <div className="grid min-h-[55vh] place-items-center font-tech text-[9px] uppercase tracking-widest text-flame">Preparing character…</div>}
           {!loading && error && !meta && <p className="p-8 text-center text-sm text-red-300">{error}</p>}
-          {!loading && meta && !meta.aiConfigured && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">The AI is being connected.</h2><p className="mt-3 text-sm text-steel">Character conversations open when the author adds the API key in the Author Console.</p></div>}
-          {!loading && meta?.aiConfigured && (!meta.spoilerSafe || meta.chapterCount < 1) && !isAuthor && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">Reader spoiler protection is not ready.</h2><p className="mt-3 text-sm text-steel">The author needs to upload a manuscript with clear chapter headings before readers can chat. This prevents the character from receiving later chapters by mistake.</p></div>}
+          {!loading && meta && !meta.aiConfigured && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">The AI is being connected.</h2><p className="mt-3 text-sm text-steel">The author is still setting up character chat.</p></div>}
+          {!loading && meta?.aiConfigured && (!meta.spoilerSafe || meta.chapterCount < 1) && !isAuthor && <div className="mx-auto max-w-lg px-6 py-20 text-center"><h2 className="font-display text-3xl text-ivory">Reader spoiler protection is not ready.</h2><p className="mt-3 text-sm text-steel">Reader chat needs a manuscript with clear chapter headings.</p></div>}
 
           {!loading && meta?.aiConfigured && meta.spoilerSafe && meta.chapterCount > 0 && !started && !isAuthor && <div className="mx-auto max-w-lg px-6 py-16">
-            <div className="text-center"><BookOpen size={26} className="mx-auto text-flame" /><p className="mt-5 font-tech text-[9px] uppercase tracking-widest text-flame">Before you begin</p><h2 className="mt-2 font-display text-3xl text-ivory">Where are you in the story?</h2><p className="mt-3 text-sm text-steel">Tell the character the latest chapter you've finished. Replies will use story material only up to that point.</p></div>
+            <div className="text-center"><BookOpen size={26} className="mx-auto text-flame" /><p className="mt-5 font-tech text-[9px] uppercase tracking-widest text-flame">Before you begin</p><h2 className="mt-2 font-display text-3xl text-ivory">Where are you in the story?</h2><p className="mt-3 text-sm text-steel">Choose the last chapter you've finished; replies stay within that point in the story.</p></div>
             <form onSubmit={startReaderChat} className="mt-8 rounded-2xl border border-flame/20 bg-black/20 p-5">
               <label className="block font-tech text-[9px] uppercase tracking-widest text-steel">Latest chapter completed</label>
               <input type="number" min={1} max={meta.chapterCount} required value={chapter} onChange={e => setChapter(e.target.value)} className="mt-3 w-full rounded-xl border border-ivory/10 bg-[#080c12] px-4 py-4 text-lg text-ivory outline-none focus:border-flame/50" />
@@ -140,7 +140,7 @@ function CharacterChat() {
                 <textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={keyDown} rows={1} maxLength={2000} placeholder={`Message ${meta.name}…`} className="max-h-32 min-h-11 flex-1 resize-y bg-transparent px-2 py-3 text-sm text-ivory outline-none placeholder:text-steel/70" />
                 <button type="submit" disabled={!draft.trim() || sending} aria-label="Send message" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-flame text-white disabled:opacity-30"><Send size={17} /></button>
               </form>
-              <p className="mt-2 text-center text-[9px] text-steel/70">Enter to send · Shift + Enter for a new line · This chat is temporary and clears when you leave or refresh.</p>
+              <p className="mt-2 text-center text-[9px] text-steel/70">Enter to send · Shift + Enter for a new line · Chats clear when you leave.</p>
             </div>
           </div>}
         </div>
