@@ -1,7 +1,7 @@
 import portrait from "@/assets/author-portrait.jpg";
 import { SectionHeading } from "@/components/SectionHeading";
 import { EmberField } from "@/components/EmberField";
-import { ABOUT_STATS, ABOUT_PILLARS } from "@/data/site";
+import { ABOUT_STATS, ABOUT_PILLARS, BRAND } from "@/data/site";
 
 export function AboutPage() {
   return (
@@ -47,6 +47,13 @@ export function AboutPage() {
                 <p className="mt-2 font-tech text-[10px] uppercase tracking-[0.3em] text-steel">{s.label}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-12 flex flex-wrap gap-3">
+            <a href={BRAND.goodnovel} target="_blank" rel="noreferrer" className="rounded-full border border-flame/40 bg-flame/10 px-5 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/20">Read on GoodNovel ↗</a>
+            <a href={BRAND.facebookPage} target="_blank" rel="noreferrer" className="rounded-full border border-ivory/15 px-5 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory/80 hover:border-flame">Facebook Page ↗</a>
+            <a href={BRAND.facebookPersonal} target="_blank" rel="noreferrer" className="rounded-full border border-ivory/15 px-5 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory/80 hover:border-flame">Personal Profile ↗</a>
+            <a href={`mailto:${BRAND.email}`} className="rounded-full border border-ivory/15 px-5 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory/80 hover:border-flame">Email Yakira ↗</a>
           </div>
 
           <div className="mt-12 grid sm:grid-cols-2 gap-4">
