@@ -40,8 +40,8 @@ async function extractPdf(file: File) {
     const page = await document.getPage(pageNumber);
     const text = await page.getTextContent();
     const items = text.items as Array<{ str?: string; hasEOL?: boolean }>;
-    const lines = items.map(item => item.str || "").filter(Boolean);
-    pages.push(lines.join(" "));
+    const lines = items.map(item => (item.str || "") + (item.hasEOL ? "\\n" : " ")).join("").trim();
+    pages.push(lines);
     page.cleanup();
   }
   await document.destroy();
@@ -49,7 +49,8 @@ async function extractPdf(file: File) {
 }
 
 async function extractDocx(file: File) {
-  const mammoth = await import("mammoth");
+  const mammothModule = await import("mammoth");
+  const mammoth = (mammothModule as any).default ?? mammothModule;
   const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
   return result.value;
 }
