@@ -12,7 +12,7 @@ export function AboutPage() {
       <div className="relative mx-auto max-w-7xl grid gap-16 lg:grid-cols-[1fr_1.2fr] items-center">
         <div className="relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-lg border border-flame/30 glow-flame">
-            <img src={portrait} alt="Yakira Springs" loading="lazy" className="h-full w-full object-cover" />
+            <img src={portrait} alt="Yakira Springs" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
           </div>
           <div className="absolute -bottom-6 -right-6 glass-dark rounded-lg px-5 py-3 border border-flame/30">
