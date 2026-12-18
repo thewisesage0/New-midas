@@ -33,7 +33,7 @@ function AuthorConsole() {
     setCharacters((characterRows ?? []) as CharacterRow[]);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (role === "author") void load(); }, [load, role]);
 
   const currentBook = useMemo(() => books.find(book => book.id === selectedBook) ?? null, [books, selectedBook]);
   const currentCharacter = useMemo(() => characters.find(character => character.id === selectedCharacter) ?? null, [characters, selectedCharacter]);
