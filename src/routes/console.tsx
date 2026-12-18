@@ -27,7 +27,7 @@ function AuthorConsole() {
   const load = useCallback(async () => {
     const [{ data: bookRows, error: bookError }, { data: characterRows, error: characterError }] = await Promise.all([
       db.from("books").select("*").order("created_at", { ascending: false }),
-      db.from("ai_characters").select("*").order("sort_order"),
+      db.from("ai_characters").select("*").eq("is_active", true).order("sort_order"),
     ]);
     if (bookError || characterError) { setError(bookError?.message || characterError?.message || "Could not load console data."); return; }
     setBooks((bookRows ?? []) as BookRow[]);
