@@ -224,8 +224,8 @@ function ReaderRoom() {
           </div>
         </div>
 
-        <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-flame/20 bg-[#090d13] shadow-[0_25px_90px_-45px_rgba(63,135,248,0.3)] lg:grid-cols-[310px_minmax(0,1fr)]">
-          <aside className={`${showMembers ? "block" : "hidden"} border-b border-ivory/10 bg-[#070a0f] lg:block lg:border-b-0 lg:border-r`}>
+        <div className="grid min-h-[680px] overflow-hidden rounded-2xl border border-flame/20 bg-obsidian shadow-[0_25px_90px_-45px_rgba(63,135,248,0.3)] lg:grid-cols-[310px_minmax(0,1fr)]">
+          <aside className={`${showMembers ? "block" : "hidden"} border-b border-ivory/10 bg-card lg:block lg:border-b-0 lg:border-r`}>
             <div className="flex items-center justify-between border-b border-ivory/10 px-5 py-5">
               <div><p className="font-display text-xl tracking-widest text-ivory">YAKIRA SPRINGS</p><p className="mt-1 font-tech text-[8px] uppercase tracking-[0.25em] text-flame">Reader community</p></div>
               <button onClick={() => setShowMembers(false)} className="lg:hidden text-steel"><MoreHorizontal size={20} /></button>
@@ -252,13 +252,13 @@ function ReaderRoom() {
           </aside>
 
           <div className="flex min-w-0 flex-col">
-            <div className="flex items-center justify-between border-b border-ivory/10 bg-[#0c1119] px-4 sm:px-6 py-4">
+            <div className="flex items-center justify-between border-b border-ivory/10 bg-secondary px-4 sm:px-6 py-4">
               <div className="flex items-center gap-3"><button onClick={() => setShowMembers(v => !v)} className="grid h-9 w-9 place-items-center rounded-full border border-ivory/10 text-ivory/70 lg:hidden"><Users size={16} /></button><div><p className="font-sans text-sm font-semibold text-ivory">The Reader Room</p><p className="mt-1 flex items-center gap-1.5 text-[10px] text-steel"><span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-emerald-400" : "bg-amber-400"}`} />{connected ? "Live conversation" : "Connecting to room…"}</p></div></div>
               <div className="flex items-center gap-2"><Link to="/profile" className="rounded-full border border-ivory/10 px-3 py-2 text-[9px] font-tech uppercase tracking-widest text-ivory/70 hover:border-flame">Profile</Link><button onClick={() => void signOut()} aria-label="Sign out" className="grid h-9 w-9 place-items-center rounded-full border border-ivory/10 text-steel hover:text-ivory"><LogOut size={14} /></button></div>
             </div>
 
             <div ref={captureRef} className="flex min-h-[540px] flex-1 flex-col bg-[radial-gradient(ellipse_at_top,_rgba(41,82,129,0.12),_transparent_50%),linear-gradient(180deg,#0b1017,#090d13)]">
-              <div className="px-4 pt-5 text-center"><span className="rounded-full border border-ivory/10 bg-black/25 px-3 py-1.5 text-[9px] text-steel">Messages disappear when you refresh this room</span></div>
+              <div className="px-4 pt-5 text-center"><span className="rounded-full border border-ivory/10 bg-muted px-3 py-1.5 text-[9px] text-steel">Messages disappear when you refresh this room</span></div>
               <div className="flex-1 space-y-4 overflow-y-auto px-3 sm:px-6 py-6">
                 {messages.length === 0 && <div className="mx-auto mt-12 max-w-sm text-center"><div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-flame/30 bg-flame/10 text-flame"><MessageCircle size={22} /></div><h2 className="mt-5 font-display text-3xl tracking-wider text-ivory">Start the conversation.</h2><p className="mt-2 text-xs leading-relaxed text-steel">Talk books, characters, theories and the chapters you cannot stop thinking about.</p><p className="mt-5 font-tech text-[8px] uppercase tracking-[0.25em] text-flame">Try @ to mention a reader or character</p></div>}
                 {messages.map(message => {
@@ -267,7 +267,7 @@ function ReaderRoom() {
                     {!mine && <div className="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ivory/10 bg-ivory/5 grid place-items-center text-[10px] text-ivory">{publicAvatar(message.avatarPath) ? <img src={publicAvatar(message.avatarPath)} alt="" className="h-full w-full object-cover" /> : message.displayName.slice(0,1).toUpperCase()}</div>}
                     <div className={`max-w-[86%] sm:max-w-[72%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
                       {!mine && <p className="mb-1 ml-1 text-[10px] text-steel">{message.displayName} <span className="text-flame">@{message.username}</span>{message.role === "author" && <span className="ml-2 rounded bg-flame/15 px-1.5 py-0.5 font-tech text-[7px] text-flame">AUTHOR</span>}</p>}
-                      <div className={`rounded-2xl px-4 py-3 text-[13px] leading-relaxed shadow-lg ${mine ? "rounded-br-sm border border-sky-400/20 bg-[#143a63] text-white" : "rounded-bl-sm border border-ivory/10 bg-[#171e29] text-ivory/90"}`}>
+                      <div className={`rounded-2xl px-4 py-3 text-[13px] leading-relaxed shadow-lg ${mine ? "rounded-br-sm border border-sky-400/20 bg-[#143a63] text-white" : "rounded-bl-sm border border-ivory/10 bg-card text-foreground/90"}`}>
                         <p className="whitespace-pre-wrap break-words">{renderMessageText(message.text)}</p>
                         <p className={`mt-1.5 text-right text-[9px] ${mine ? "text-sky-100/55" : "text-steel"}`}>{timeLabel(message.createdAt)}</p>
                       </div>
@@ -277,14 +277,14 @@ function ReaderRoom() {
                 })}
                 <div ref={bottomRef} />
               </div>
-              {showMentions && <div className="mx-3 sm:mx-6 mb-2 rounded-xl border border-flame/25 bg-[#111a26] p-2 shadow-2xl">
+              {showMentions && <div className="mx-3 sm:mx-6 mb-2 rounded-xl border border-flame/25 bg-secondary p-2 shadow-2xl">
                 <p className="px-2 py-1 font-tech text-[8px] uppercase tracking-widest text-steel">Mention a reader or character</p>
                 {suggestions.map(item => <button key={item.key} type="button" onClick={() => chooseMention(item.label)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-flame/10"><span className="text-xs text-ivory">@{item.label}</span><span className="text-[10px] text-steel">{item.sub}</span></button>)}
               </div>}
-              <div className="border-t border-ivory/10 bg-[#0b1017] p-3 sm:p-4">
+              <div className="border-t border-ivory/10 bg-secondary p-3 sm:p-4">
                 {error && <p role="alert" className="mb-2 px-2 text-[11px] text-red-300">{error}</p>}
                 {notice && <p role="status" className="mb-2 px-2 text-[11px] text-flame">{notice}</p>}
-                <form onSubmit={sendMessage} className="flex items-end gap-2 rounded-2xl border border-ivory/10 bg-[#151c27] p-2 focus-within:border-flame/40">
+                <form onSubmit={sendMessage} className="flex items-end gap-2 rounded-2xl border border-ivory/10 bg-muted p-2 focus-within:border-flame/40">
                   <button type="button" aria-label="Emoji picker unavailable" title="Use your keyboard's emoji picker" className="grid h-10 w-9 shrink-0 place-items-center text-steel hover:text-ivory"><Smile size={18} /></button>
                   <textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={onComposerKeyDown} onBlur={() => window.setTimeout(() => setShowMentions(false), 150)} rows={1} maxLength={1200} placeholder={connected ? "Message the room… use @ to mention" : "Connecting to the reader room…"} disabled={!connected} className="max-h-32 min-h-10 flex-1 resize-y bg-transparent py-2.5 text-sm text-ivory outline-none placeholder:text-steel/70 disabled:opacity-50" />
                   <button type="button" aria-label="Attachments are not enabled" title="Attachments are not enabled in the temporary room" className="grid h-10 w-8 shrink-0 place-items-center text-steel/60"><Paperclip size={17} /></button>
