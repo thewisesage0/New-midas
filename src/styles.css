@@ -43,47 +43,47 @@
 
 :root {
   --radius: 0.25rem;
-  --background: oklch(0.04 0.005 20);
-  --foreground: oklch(0.96 0.005 80);
-  --card: #010306;
-  --card-foreground: oklch(0.96 0.005 80);
-  --popover: oklch(0.06 0.01 20);
-  --popover-foreground: oklch(0.96 0.005 80);
+  --background: #F3F1EE;
+  --foreground: #000000;
+  --card: #E4E4E4;
+  --card-foreground: #000000;
+  --popover: #EBEBEB;
+  --popover-foreground: #000000;
   --primary: oklch(0.62 0.24 28);
-  --primary-foreground: oklch(0.98 0 0);
-  --secondary: #080B0F;
-  --secondary-foreground: oklch(0.96 0.005 80);
-  --muted: #050609;
-  --muted-foreground: oklch(0.62 0.01 80);
+  --primary-foreground: #000000;
+  --secondary: #D1D1D1;
+  --secondary-foreground: #000000;
+  --muted: #D7D7D7;
+  --muted-foreground: #606060;
   --accent: oklch(0.62 0.24 28);
-  --accent-foreground: oklch(0.98 0 0);
+  --accent-foreground: #000000;
   --destructive: oklch(0.62 0.24 28);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.18 0.01 20 / 60%);
-  --input: oklch(0.14 0.01 20);
+  --destructive-foreground: #000000;
+  --border: rgb(0 0 0 / 14%);
+  --input: #D1D1D1;
   --ring: oklch(0.62 0.24 28);
 
   --flame: #3F87F8;
   --ember: #2563EB;
-  --obsidian: oklch(0.06 0.005 20);
+  --obsidian: #EBEBEB;
   --gunmetal: oklch(0.22 0.01 250);
-  --ivory: oklch(0.96 0.005 80);
+  --ivory: #000000;
   --steel: oklch(0.55 0.01 250);
 
   --gradient-flame: linear-gradient(135deg, var(--flame), var(--ember));
-  --gradient-obsidian: linear-gradient(180deg, oklch(0.04 0.005 20), oklch(0.08 0.01 20));
+  --gradient-obsidian: linear-gradient(180deg, #F3F1EE, #EBEBEB);
   --gradient-radial-ember: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--flame) 30%, transparent), transparent 60%);
 
   --shadow-flame: 0 0 40px color-mix(in srgb, var(--flame) 35%, transparent), 0 0 80px color-mix(in srgb, var(--flame) 15%, transparent);
   --shadow-flame-sm: 0 0 20px color-mix(in srgb, var(--flame) 40%, transparent);
-  --shadow-deep: 0 30px 60px -20px oklch(0 0 0 / 80%);
+  --shadow-deep: 0 30px 60px -20px rgb(0 0 0 / 16%);
 }
 
-.dark { color-scheme: dark; }
+.dark { color-scheme: light; }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { background: var(--color-background); color-scheme: dark; }
+  html { background: var(--color-background); color-scheme: light; }
   body {
     background: var(--color-background);
     color: var(--color-foreground);
@@ -91,7 +91,7 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  ::selection { background: var(--flame); color: white; }
+  ::selection { background: var(--flame); color: #000000; }
 }
 
 @layer utilities {
@@ -190,7 +190,7 @@
   margin-top: 0.45rem;
   border: 1px solid color-mix(in srgb, var(--ivory) 12%, transparent);
   border-radius: 0.75rem;
-  background: rgb(0 0 0 / 28%);
+  background: var(--input);
   padding: 0.8rem 0.9rem;
   color: var(--ivory);
   font: inherit;
@@ -201,7 +201,7 @@
 }
 .console-input:focus {
   border-color: color-mix(in srgb, var(--flame) 65%, transparent);
-  background: rgb(0 0 0 / 40%);
+  background: var(--card);
 }
 .console-input::placeholder { color: color-mix(in srgb, var(--steel) 75%, transparent); }
-.console-input option { background: #0b1017; color: var(--ivory); }
+.console-input option { background: var(--input); color: var(--foreground); }
