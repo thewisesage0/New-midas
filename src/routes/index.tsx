@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import heroImg from "@/assets/hero-mansion.jpg";
 import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
+import { YakiraHero } from "@/components/YakiraHero";
 import { books, reviews, BRAND } from "@/data/site";
 
 export function HomePage() {
@@ -16,48 +16,7 @@ export function HomePage() {
 
   return (
     <>
-      {/* HERO */}
-      <section className="relative grain min-h-screen overflow-hidden flex items-center justify-center">
-        <div className="absolute inset-0">
-          <img src={heroImg} alt="" fetchPriority="high" decoding="async" className="h-full w-full object-cover animate-slow-zoom opacity-90" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/40 to-background" />
-          <div
-            className="absolute inset-0 transition-[background] duration-300"
-            style={{ background: "radial-gradient(600px circle at 50% 45%, color-mix(in srgb, var(--flame) 20%, transparent), transparent 60%)" }}
-          />
-        </div>
-        <EmberField count={18} />
-
-        <div className="relative z-10 mx-auto max-w-6xl px-6 text-center">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <span className="h-px w-12 bg-flame animate-flicker" />
-            <p className="font-tech text-[10px] uppercase tracking-[0.5em] text-flame">Welcome to the universe // MMXXV</p>
-            <span className="h-px w-12 bg-flame animate-flicker" />
-          </div>
-
-          <h1 className="font-display leading-[0.82] tracking-tight text-ivory text-glow-flame">
-            <span className="block text-[9vw] md:text-[5.5rem] opacity-90">YAKIRA</span>
-            <span className="block text-[18vw] md:text-[13rem] text-flame text-glow-flame mt-2">SPRINGS</span>
-          </h1>
-
-          <p className="mt-8 font-luxury italic text-lg md:text-2xl text-steel tracking-wider">Hockey romance. Dangerous bonds. Unforgettable stories.</p>
-          <p className="mx-auto mt-6 max-w-xl font-sans text-sm md:text-base text-ivory/70 leading-relaxed">
-            Explore Yakira Springs' hockey romances, werewolf worlds, and stories of desire, betrayal, and second chances.
-          </p>
-
-          <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-5">
-            <Link to="/books" className="magnetic-glow group inline-flex items-center gap-3 rounded-full border border-flame bg-flame/15 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory glow-flame-sm">
-              Enter the Library <span className="text-flame transition-transform group-hover:translate-x-1">→</span>
-            </Link>
-            <a href={BRAND.whatsapp} target="_blank" rel="noreferrer" className="magnetic-glow inline-flex items-center gap-3 rounded-full border border-ivory/20 px-9 py-4 font-tech text-xs uppercase tracking-[0.3em] text-ivory/90 hover:border-ivory/60">Reader Enquiries ↗</a>
-          </div>
-        </div>
-
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3">
-          <p className="font-tech text-[9px] uppercase tracking-[0.4em] text-steel">Scroll</p>
-          <div className="h-12 w-px bg-gradient-to-b from-flame to-transparent" />
-        </div>
-      </section>
+      <YakiraHero books={featured} active={active} onChange={setActive} />
 
       {/* MARQUEE */}
       <section className="border-y border-flame/15 bg-obsidian py-6 overflow-hidden">

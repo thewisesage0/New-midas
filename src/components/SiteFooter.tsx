@@ -36,7 +36,6 @@ export function SiteFooter() {
               <li><a href={BRAND.facebookPage} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">Facebook — Yakira Springs Page ↗</a></li>
               <li><a href={BRAND.facebookPersonal} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">Facebook — Personal Profile ↗</a></li>
               <li><a href={BRAND.goodnovel} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">GoodNovel — Author Profile ↗</a></li>
-              <li><a href={BRAND.tiktok} target="_blank" rel="noreferrer" className="hover:text-flame transition-colors">TikTok — @house_of_midaspen ↗</a></li>
             </ul>
           </div>
         </div>
