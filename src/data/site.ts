@@ -53,6 +53,7 @@ export type Book = {
   genre: string;
   tags: string[];
   tropes: string[];
+  heroHook?: string;
   blurb: string;
   platforms: { name: Platform; url: string }[];
   featured?: boolean;
@@ -67,6 +68,7 @@ export const books: Book[] = [
     cover: "/images/books/knotting-my-bully-on-ice.jpg",
     genre: "MM Hockey Romance",
     tags: ["MM Romance","Hockey","Alpha"],
+    heroHook: "A hockey captain × his former bully. Revenge, rivalry, and a reversal of power.",
     tropes: ["revenge","former bully","hockey romance","power reversal"],
     blurb: "Cole Martinez, a recessive Alpha and captain of the Rink Raiders, finally gets the chance to take revenge on his high school bully, Alan Thompson, who disappeared during their second year of college.\n\nBut the captain might have mistaken who was really in control.\n\nHe bullies Alan in public, only to get punished in his playroom.",
     featured: true,
@@ -77,6 +79,7 @@ export const books: Book[] = [
     cover: "/images/books/a-nerd-for-the-hockey-alpha.jpg",
     genre: "Hockey & Werewolf Romance",
     tags: ["Hockey","Werewolf","Paranormal Romance"],
+    heroHook: "A med student × an Alpha hockey captain. A fated bond between two very different worlds.",
     tropes: ["fated mates","med-school heroine","Alpha hockey captain","hidden world"],
     blurb: "She's just a nerd focused on surviving med school, barely social. Calla Evernight is not interested in romance or drama or anything outside her textbooks. But all changes when Ronan Graymark, Alpha, star hockey player and captain of the Icewolves walks into her life and calls her \"Mate\"\n\nCalla wasn't even a wolf and had no idea they existed. Ronan's wolf is dying and she's the only one who can save him.\n\nThrown into hidden world of power, secrets and ancient bloodlines, Calla must uncover the truth and find out why her body craves the one person she swore to stay away from.",
     featured: true,
@@ -87,6 +90,7 @@ export const books: Book[] = [
     cover: "/images/books/99-times-divorced.jpg",
     genre: "Werewolf Romance",
     tags: ["Werewolf","Alpha","Marriage Drama"],
+    heroHook: "A wife × her Alpha husband. A fractured marriage and a bond she is ready to leave.",
     tropes: ["fated mates","divorce","pregnancy","pack politics","escape"],
     blurb: "\"I don't want a child.\"\n\nThe color drains from Jodie’s face the moment those words leave her husband’s mouth. She thinks she misheard, until her sister Enid's words confirmed it.\n\nHer fated mate, Alpha Calden Ballard, the man she has loved for ten years and married for five, would do anything for Enid… and nothing for her.\n\nFor years, Jodie has been forced to give her blood to the sickly sister everyone adores. Until life itself began to drain from her and weaken her Wolf. And in a marriage where she is barely acknowledged, she finally chooses the only thing she still has control over:\n\nDivorce.\n\nBut on the very day she prepares to finalize it, she discovers she’s pregnant.\n\nCalden doesn’t care. He makes that clear. Enid’s well-being matters more to him than his own unborn pup.\n\nJodie plans to leave the pack for good, but Calden refuses to let her go.\n\nWhy would he? She’s the only match for Enid. The perfect tool her family wants.\n\nJodie must escape before her life disappears entirely.\n\nBut how do you outplay a powerful Alpha who has already decided your fate?",
     featured: true,

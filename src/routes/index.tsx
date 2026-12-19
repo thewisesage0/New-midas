@@ -8,15 +8,16 @@ import { books, reviews, BRAND } from "@/data/site";
 export function HomePage() {
   const featured = books.filter((b) => b.featured);
   const [active, setActive] = useState(0);
+  const [isHeroBookOpen, setIsHeroBookOpen] = useState(false);
   useEffect(() => {
-    if (!featured.length) return;
+    if (!featured.length || isHeroBookOpen) return;
     const id = setInterval(() => setActive((a) => (a + 1) % featured.length), 5500);
     return () => clearInterval(id);
-  }, [featured.length]);
+  }, [featured.length, isHeroBookOpen]);
 
   return (
     <>
-      <YakiraHero books={featured} active={active} onChange={setActive} />
+      <YakiraHero books={featured} active={active} onChange={setActive} onOpenChange={setIsHeroBookOpen} />
 
       {/* MARQUEE */}
       <section className="border-y border-flame/15 bg-obsidian py-6 overflow-hidden">
