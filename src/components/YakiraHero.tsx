@@ -144,7 +144,7 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
           <div className={"ys-book" + (bookOpen ? " is-open" : "")}>
             <div className="ys-book-pages" aria-hidden="true" />
             <div className="ys-book-spine" aria-hidden="true"><span>YAKIRA SPRINGS</span></div>
-            <div className="ys-book-first-page" id={"ys-book-first-page-" + currentIndex}>
+            <div className="ys-book-first-page" id={"ys-book-first-page-" + currentIndex} onClick={(event) => { if (bookOpen && (!(event.target instanceof Element) || !event.target.closest("a"))) setOpen(false); }}>
               <span className="ys-first-page-kicker">THE RELATIONSHIP</span>
               <p className="ys-first-page-line">{book.heroHook || "Two lives collide, and neither leaves unchanged."}</p>
               {platform ? (
