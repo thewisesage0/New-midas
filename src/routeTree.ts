@@ -7,6 +7,7 @@ const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: No
 
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomePage });
 const booksRoute = createRoute({ getParentRoute: () => rootRoute, path: "/books", component: lazyRouteComponent(() => import("@/routes/books"), "BooksPage") });
+const bookRoute = createRoute({ getParentRoute: () => rootRoute, path: "/books/$slug", component: lazyRouteComponent(() => import("@/routes/book"), "BookPage") });
 const reviewsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/reviews", component: lazyRouteComponent(() => import("@/routes/reviews"), "ReviewsPage") });
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/about", component: lazyRouteComponent(() => import("@/routes/about"), "AboutPage") });
 const charactersRoute = createRoute({ getParentRoute: () => rootRoute, path: "/characters", component: lazyRouteComponent(() => import("@/routes/characters"), "CharactersPage") });
@@ -20,6 +21,7 @@ const characterChatRoute = createRoute({ getParentRoute: () => rootRoute, path: 
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   booksRoute,
+  bookRoute,
   reviewsRoute,
   aboutRoute,
   charactersRoute,

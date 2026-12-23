@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { SectionHeading } from "@/components/SectionHeading";
 import { useBooks, type Book } from "@/lib/books";
 import { BookCover } from "@/components/BookCover";
@@ -66,7 +67,7 @@ export function BooksPage() {
                   </div>
                   <div className="mt-5">
                     <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">{book.genre}</p>
-                    <h3 className="mt-2 font-display text-2xl text-ink group-hover:text-brand transition-colors">{highlight(book.title, query)}</h3>
+                    <h3 className="mt-2 font-display text-2xl text-ink group-hover:text-brand transition-colors"><Link to="/books/$slug" params={{ slug: book.slug }}>{highlight(book.title, query)}</Link></h3>
                     {book.price && <p className="mt-2 text-sm text-ink/80">{book.price} · direct purchase coming soon</p>}
                     <div className="mt-4 flex gap-3">
                       {book.links[0] && <a href={book.links[0].url} target="_blank" rel="noreferrer" className="flex-1 text-center rounded-full border border-brand bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink hover:bg-brand/25 transition-all">Read Now →</a>}
