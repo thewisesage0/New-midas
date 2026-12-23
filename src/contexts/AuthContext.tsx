@@ -29,15 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ReaderProfile | null>(null);
   const [role, setRole] = useState<AccountRole>("reader");
-  const [loading, setLoading] = useState(true);
+  const [sessionLoading, setLoading] = useState(true);
+  const [roleLoadedFor, setRoleLoadedFor] = useState<string | null>(null);
+  // Signed-in users count as loading until their role is known, so the author never sees "Author access only".
+  const loading = sessionLoading || Boolean(session?.user && roleLoadedFor !== session.user.id);
 
   const loadProfile = useCallback(async (userId: string) => {
+    try {
     const [{ data: profileData }, { data: roleData }] = await Promise.all([
       db.from("profiles").select("id,username,display_name,bio,avatar_path").eq("id", userId).maybeSingle(),
       db.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
     ]);
     setProfile(profileData ?? null);
     setRole(roleData?.role === "author" ? "author" : "reader");
+    } finally { setRoleLoadedFor(userId); }
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -87,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
     setSession(null);
+    setRoleLoadedFor(null);
     setProfile(null);
     setRole("reader");
   }, []);

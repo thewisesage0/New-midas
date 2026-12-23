@@ -14,13 +14,15 @@ function QuestionsBoard() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [profiles, setProfiles] = useState<Record<string, ProfileLite>>({});
   const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const { data, error: loadError } = await db.from("reader_questions").select("id,user_id,question,answer,status,created_at,answered_at").neq("status", "hidden").order("created_at", { ascending: false });
+    // Row-level security returns hidden questions to the author only.
+    const { data, error: loadError } = await db.from("reader_questions").select("id,user_id,question,answer,status,created_at,answered_at").order("created_at", { ascending: false });
     if (loadError) { setError(loadError.message); return; }
     const rows = (data ?? []) as Question[];
     setQuestions(rows);
@@ -48,9 +50,18 @@ function QuestionsBoard() {
     const value = (answers[question.id] ?? question.answer ?? "").trim();
     if (!value) { setError("Write an answer first."); return; }
     setBusy(true); setError(""); setNotice("");
-    const { error: updateError } = await db.from("reader_questions").update({ answer: value, answered_by: user.id, status: "answered", answered_at: new Date().toISOString() }).eq("id", question.id);
+    const { error: updateError } = await db.from("reader_questions").update({ answer: value, answered_by: user.id, status: question.status === "hidden" ? "hidden" : "answered", answered_at: question.answered_at ?? new Date().toISOString() }).eq("id", question.id);
     if (updateError) setError(updateError.message);
-    else { setNotice("Answer published."); await load(); }
+    else { setNotice("Answer saved."); setEditing(null); await load(); }
+    setBusy(false);
+  }
+
+  async function setHidden(question: Question, hidden: boolean) {
+    setBusy(true); setError(""); setNotice("");
+    const status = hidden ? "hidden" : question.answer ? "answered" : "open";
+    const { error: updateError } = await db.from("reader_questions").update({ status }).eq("id", question.id);
+    if (updateError) setError(updateError.message);
+    else { setNotice(hidden ? "Question hidden from readers." : "Question is visible again."); await load(); }
     setBusy(false);
   }
 
@@ -79,8 +90,13 @@ function QuestionsBoard() {
               return <article key={question.id} className="rounded-2xl border border-brand/15 bg-card/70 p-5 md:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3"><p className="font-tech text-[11px] uppercase tracking-widest text-brand">@{asker?.username ?? "reader"}</p><time className="text-[11px] text-subtle">{new Date(question.created_at).toLocaleDateString()}</time></div>
                 <h2 className="mt-3 font-sans text-base md:text-lg leading-relaxed text-ink">{question.question}</h2>
-                {question.status === "answered" && question.answer && <div className="mt-5 rounded-xl border border-brand/20 bg-brand/[0.06] p-5"><div className="flex items-center gap-2 font-tech text-[11px] uppercase tracking-widest text-brand"><ShieldCheck size={13} /> Yakira Springs replied</div><p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{question.answer}</p></div>}
-                {role === "author" && question.status !== "answered" && <div className="mt-5"><textarea rows={3} value={answers[question.id] ?? ""} onChange={e => setAnswers(current => ({ ...current, [question.id]: e.target.value }))} placeholder="Write the author's answer…" className="w-full rounded-xl border border-ink/10 bg-secondary/70 px-4 py-3 text-sm text-ink outline-none focus:border-brand/40" /><button onClick={() => void answer(question)} disabled={busy} className="mt-3 rounded-full border border-brand/40 px-5 py-2.5 font-tech text-[11px] uppercase tracking-widest text-brand hover:bg-brand/10 disabled:opacity-40">Publish answer</button></div>}
+                {question.answer && editing !== question.id && <div className="mt-5 rounded-xl border border-brand/20 bg-brand/[0.06] p-5"><div className="flex items-center gap-2 font-tech text-[11px] uppercase tracking-widest text-brand"><ShieldCheck size={13} /> Yakira Springs replied</div><p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{question.answer}</p></div>}
+                {role === "author" && (!question.answer || editing === question.id) && <div className="mt-5"><textarea rows={3} value={answers[question.id] ?? question.answer ?? ""} onChange={e => setAnswers(current => ({ ...current, [question.id]: e.target.value }))} placeholder="Write the author's answer…" className="w-full rounded-xl border border-ink/10 bg-secondary/70 px-4 py-3 text-sm text-ink outline-none focus:border-brand/40" /><button onClick={() => void answer(question)} disabled={busy} className="mt-3 rounded-full border border-brand/40 px-5 py-2.5 font-tech text-[11px] uppercase tracking-widest text-brand hover:bg-brand/10 disabled:opacity-40">{question.answer ? "Save answer" : "Publish answer"}</button>{editing === question.id && <button type="button" onClick={() => { setEditing(null); setAnswers(current => { const next = { ...current }; delete next[question.id]; return next; }); }} className="ml-3 text-xs text-subtle underline">Cancel</button>}</div>}
+                {role === "author" && <div className="mt-4 flex flex-wrap items-center gap-4 text-xs">
+                  {question.answer && editing !== question.id && <button type="button" onClick={() => setEditing(question.id)} className="text-brand underline">Edit answer</button>}
+                  <button type="button" onClick={() => void setHidden(question, question.status !== "hidden")} disabled={busy} className="text-subtle underline">{question.status === "hidden" ? "Show to readers" : "Hide question"}</button>
+                  {question.status === "hidden" && <span className="text-subtle">Hidden: only you can see this.</span>}
+                </div>}
               </article>;
             })}
         </div>

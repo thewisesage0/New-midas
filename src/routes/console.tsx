@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
 import { AuthorAISettings } from "@/components/AuthorAISettings";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
@@ -103,7 +103,7 @@ function AuthorConsole() {
       publication_status: bookForm.publication_status, is_for_sale: bookForm.is_for_sale,
       price_minor: priceMinor,
       currency: bookForm.currency, is_published: bookForm.is_published, is_featured: bookForm.is_featured,
-      author_id: user.id, author_name: profile?.display_name || "Yakira Springs",
+      author_id: user.id, author_name: "Yakira Springs",
     };
     const result = selectedBook
       ? await db.from("books").update(payload).eq("id", selectedBook).select("id").single()
@@ -143,6 +143,40 @@ function AuthorConsole() {
       : await db.from("ai_characters").insert(payload);
     if (result.error) setError(result.error.message);
     else { setNotice("Character saved."); await load(); }
+    setBusy(false);
+  }
+
+  async function deleteBook() {
+    if (!currentBook) return;
+    if (!window.confirm(`Delete “${currentBook.title}” for good? Its indexed manuscript, comments and ratings go with it. This can’t be undone. To only hide it, untick Published instead.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    const { data: sources } = await db.from("book_ai_sources").select("storage_path").eq("book_id", currentBook.id);
+    const { data: removed, error: deleteError } = await db.from("books").delete().eq("id", currentBook.id).select("id");
+    if (deleteError || !removed?.length) {
+      setError(deleteError?.code === "23503" ? "This book has purchase records, so it can’t be deleted. Untick Published to hide it." : deleteError?.message || "The book was not deleted.");
+      setBusy(false);
+      return;
+    }
+    // Only files uploaded through the site live in storage; bundled and linked covers are left alone.
+    const manuscripts = [currentBook.manuscript_path, ...(sources ?? []).map((row: { storage_path: string }) => row.storage_path)].filter(Boolean);
+    const cover = currentBook.cover_path && currentBook.cover_path.startsWith(`${user?.id}/`) ? currentBook.cover_path : null;
+    let leftover = false;
+    if (manuscripts.length) leftover = Boolean((await db.storage.from("book-manuscripts").remove(manuscripts)).error);
+    if (cover) leftover = Boolean((await db.storage.from("book-covers").remove([cover])).error) || leftover;
+    editBook(null);
+    setNotice(leftover ? "Book deleted, but some of its uploaded files could not be removed." : "Book deleted.");
+    void queryClient.invalidateQueries({ queryKey: ["books"] });
+    await load();
+    setBusy(false);
+  }
+
+  async function deleteCharacter() {
+    if (!currentCharacter) return;
+    if (!window.confirm(`Delete ${currentCharacter.name} for good? This can’t be undone. To only hide the character, untick “Show this character” instead.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    const { data: removed, error: deleteError } = await db.from("ai_characters").delete().eq("id", currentCharacter.id).select("id");
+    if (deleteError || !removed?.length) setError(deleteError?.message || "The character was not deleted.");
+    else { editCharacter(null); setNotice("Character deleted."); await load(); }
     setBusy(false);
   }
 
@@ -241,6 +275,7 @@ function AuthorConsole() {
               <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-brand" />{item.label}</label>)}</div>
             <div className="mt-6 rounded-xl border border-dashed border-brand/30 bg-brand/[0.04] p-4"><p className="font-tech text-[11px] uppercase tracking-widest text-brand">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ink"><Upload size={16} className="text-brand" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[11px] text-subtle">Private author-only storage. Maximum 20 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[11px] text-subtle">Stored: {currentBook.manuscript_path}</p>}</div>
             <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
+            {currentBook && <button type="button" onClick={() => void deleteBook()} disabled={busy} className="ml-3 inline-flex items-center gap-2 rounded-full border border-red-600/30 px-6 py-3.5 text-[11px] uppercase tracking-widest text-red-700 hover:bg-red-600/5 disabled:opacity-40"><Trash2 size={14} />Delete book</button>}
           </form>
         </div>}
 
@@ -263,7 +298,7 @@ function AuthorConsole() {
               <Field label="Display order"><input type="number" value={characterForm.sort_order} onChange={e => setCharacterForm(v => ({...v,sort_order:e.target.value}))} className="console-input" /></Field>
             </div>
             <label className="mt-5 inline-flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={characterForm.is_active} onChange={e => setCharacterForm(v => ({...v,is_active:e.target.checked}))} className="accent-brand" /> Show this character to signed-in readers</label>
-            <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button></div>
+            <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button>{currentCharacter && <button type="button" onClick={() => void deleteCharacter()} disabled={busy} className="ml-3 inline-flex items-center gap-2 rounded-full border border-red-600/30 px-6 py-3.5 text-[11px] uppercase tracking-widest text-red-700 hover:bg-red-600/5 disabled:opacity-40"><Trash2 size={14} />Delete character</button>}</div>
           </form>
         </div>}
       </div>
