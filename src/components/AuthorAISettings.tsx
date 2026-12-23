@@ -165,51 +165,51 @@ export function AuthorAISettings() {
 
   return (
     <div className="mt-8 grid gap-6 xl:grid-cols-2">
-      <section className="glass-dark rounded-2xl border border-flame/20 p-6 md:p-8">
-        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-flame/30 bg-flame/10 text-flame"><KeyRound size={18} /></span><div><p className="font-tech text-[9px] uppercase tracking-widest text-flame">AI provider</p><h2 className="font-display text-2xl text-ivory">Connect the character engine.</h2></div></div>
+      <section className="panel rounded-2xl border border-brand/20 p-6 md:p-8">
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-brand/30 bg-brand/10 text-brand"><KeyRound size={18} /></span><div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">AI provider</p><h2 className="font-display text-2xl text-ink">Connect the character engine.</h2></div></div>
         <div className="mt-6 flex items-center gap-2 text-xs">
-          {configured ? <><BadgeCheck size={15} className="text-emerald-400" /><span className="text-emerald-300">API key connected</span></> : <><LockKeyhole size={15} className="text-amber-300" /><span className="text-amber-200">{checking ? "Checking connection…" : "Waiting for API key"}</span></>}
+          {configured ? <><BadgeCheck size={15} className="text-emerald-400" /><span className="text-emerald-700">API key connected</span></> : <><LockKeyhole size={15} className="text-amber-700" /><span className="text-amber-700">{checking ? "Checking connection…" : "Waiting for API key"}</span></>}
         </div>
         <form onSubmit={saveKey} className="mt-6 space-y-4">
-          <label className="block"><span className="mb-2 block font-tech text-[9px] uppercase tracking-widest text-steel">OpenAI API key</span><span className="flex items-center gap-2 rounded-xl border border-ivory/10 bg-secondary/70 px-3"><input required value={apiKey} onChange={e => setApiKey(e.target.value)} type={showKey ? "text" : "password"} autoComplete="off" placeholder={configured ? "Paste a replacement key to rotate it" : "sk-…"} className="min-w-0 flex-1 bg-transparent py-3.5 text-sm text-ivory outline-none placeholder:text-steel/60" /><button type="button" onClick={() => setShowKey(v => !v)} aria-label={showKey ? "Hide key" : "Show key"} className="p-2 text-steel hover:text-ivory">{showKey ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
-          <button disabled={busy || checking || !apiKey.trim()} className="rounded-full border border-flame bg-flame/15 px-6 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/25 disabled:opacity-40">{busy ? "Saving…" : configured ? "Replace API key" : "Connect AI →"}</button>
+          <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">OpenAI API key</span><span className="flex items-center gap-2 rounded-xl border border-ink/10 bg-secondary/70 px-3"><input required value={apiKey} onChange={e => setApiKey(e.target.value)} type={showKey ? "text" : "password"} autoComplete="off" placeholder={configured ? "Paste a replacement key to rotate it" : "sk-…"} className="min-w-0 flex-1 bg-transparent py-3.5 text-sm text-ink outline-none placeholder:text-subtle/60" /><button type="button" onClick={() => setShowKey(v => !v)} aria-label={showKey ? "Hide key" : "Show key"} className="p-2 text-subtle hover:text-ink">{showKey ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
+          <button disabled={busy || checking || !apiKey.trim()} className="rounded-full border border-brand bg-brand px-6 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white hover:bg-brand-deep disabled:opacity-40">{busy ? "Saving…" : configured ? "Replace API key" : "Connect AI →"}</button>
         </form>
-        <div className="mt-6 rounded-xl border border-ivory/10 bg-secondary/70 p-4">
-          <p className="font-tech text-[9px] uppercase tracking-widest text-steel">Runtime model</p>
-          <p className="mt-2 text-sm text-ivory">GPT-6 Luna · cost-conscious default</p>
-          <p className="mt-2 text-[11px] leading-relaxed text-steel">The key is sent once to the protected function and stored in Supabase Vault. It is never written to the public website or shown again after saving. API usage is billed by OpenAI separately from a ChatGPT subscription.</p>
+        <div className="mt-6 rounded-xl border border-ink/10 bg-secondary/70 p-4">
+          <p className="font-tech text-[11px] uppercase tracking-widest text-subtle">Runtime model</p>
+          <p className="mt-2 text-sm text-ink">GPT-6 Luna · cost-conscious default</p>
+          <p className="mt-2 text-[11px] leading-relaxed text-subtle">The key is sent once to the protected function and stored in Supabase Vault. It is never written to the public website or shown again after saving. API usage is billed by OpenAI separately from a ChatGPT subscription.</p>
         </div>
-        {limits && <form onSubmit={saveLimits} className="mt-6 rounded-xl border border-ivory/10 bg-secondary/70 p-4">
-          <p className="font-tech text-[9px] uppercase tracking-widest text-steel">Daily reader message limits</p>
+        {limits && <form onSubmit={saveLimits} className="mt-6 rounded-xl border border-ink/10 bg-secondary/70 p-4">
+          <p className="font-tech text-[11px] uppercase tracking-widest text-subtle">Daily reader message limits</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs text-ivory">Per reader<input type="number" required min={0} max={1000} step={1} value={limits.reader_daily} onChange={e => setLimits({ ...limits, reader_daily: e.target.value })} className="console-input mt-2" /></label>
-            <label className="block text-xs text-ivory">All readers together<input type="number" required min={0} max={100000} step={1} value={limits.site_daily} onChange={e => setLimits({ ...limits, site_daily: e.target.value })} className="console-input mt-2" /></label>
+            <label className="block text-xs text-ink">Per reader<input type="number" required min={0} max={1000} step={1} value={limits.reader_daily} onChange={e => setLimits({ ...limits, reader_daily: e.target.value })} className="console-input mt-2" /></label>
+            <label className="block text-xs text-ink">All readers together<input type="number" required min={0} max={100000} step={1} value={limits.site_daily} onChange={e => setLimits({ ...limits, site_daily: e.target.value })} className="console-input mt-2" /></label>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-steel">Each reply is billed to your API key. Set 0 to pause reader chat. Your own messages are not counted. Limits reset at midnight UTC.</p>
-          <button disabled={busy} className="mt-3 rounded-full border border-flame px-4 py-2 text-xs text-ivory disabled:opacity-40">Save limits</button>
+          <p className="mt-2 text-[11px] leading-relaxed text-subtle">Each reply is billed to your API key. Set 0 to pause reader chat. Your own messages are not counted. Limits reset at midnight UTC.</p>
+          <button disabled={busy} className="mt-3 rounded-full border border-brand px-4 py-2 text-xs text-ink disabled:opacity-40">Save limits</button>
         </form>}
-        <button type="button" onClick={() => void refreshStatus()} className="mt-4 text-[10px] text-flame hover:text-ivory">Refresh connection status</button>
+        <button type="button" onClick={() => void refreshStatus()} className="mt-4 text-[11px] text-brand hover:text-ink">Refresh connection status</button>
       </section>
 
-      <section className="glass-dark rounded-2xl border border-flame/20 p-6 md:p-8">
-        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-flame/30 bg-flame/10 text-flame"><FileText size={18} /></span><div><p className="font-tech text-[9px] uppercase tracking-widest text-flame">Book knowledge</p><h2 className="font-display text-2xl text-ivory">Give characters the manuscript.</h2></div></div>
-        <p className="mt-4 text-xs leading-relaxed text-steel">Upload the manuscript to enable chapter-aware character chat.</p>
+      <section className="panel rounded-2xl border border-brand/20 p-6 md:p-8">
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-brand/30 bg-brand/10 text-brand"><FileText size={18} /></span><div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">Book knowledge</p><h2 className="font-display text-2xl text-ink">Give characters the manuscript.</h2></div></div>
+        <p className="mt-4 text-xs leading-relaxed text-subtle">Upload the manuscript to enable chapter-aware character chat.</p>
         <form onSubmit={indexBook} className="mt-6 space-y-4">
-          <label className="block"><span className="mb-2 block font-tech text-[9px] uppercase tracking-widest text-steel">Book</span><select required value={bookId} onChange={e => setBookId(e.target.value)} className="console-input"><option value="">Choose a book</option>{books.map(book => <option key={book.id} value={book.id}>{book.title}</option>)}</select></label>
-          <label className="block"><span className="mb-2 block font-tech text-[9px] uppercase tracking-widest text-steel">Manuscript file</span><span className="flex items-center gap-3 rounded-xl border border-dashed border-flame/30 bg-secondary/70 px-4 py-4 text-sm text-ivory"><Upload size={17} className="text-flame" /><span className="min-w-0 flex-1 truncate">{file?.name || "Choose PDF, DOCX, ePub, TXT or MD"}</span><input type="file" accept=".pdf,.docx,.epub,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain,text/markdown" onChange={chooseFile} className="sr-only" /></span></label>
-          <p className="text-[10px] text-steel">Up to 20 MB · Use clear chapter headings (e.g. “Chapter 1”) for spoiler protection.</p>
-          <button disabled={busy || !bookId || !file} className="inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-6 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/25 disabled:opacity-40">{busy ? "Reading and indexing…" : "Upload and index book →"}</button>
+          <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">Book</span><select required value={bookId} onChange={e => setBookId(e.target.value)} className="console-input"><option value="">Choose a book</option>{books.map(book => <option key={book.id} value={book.id}>{book.title}</option>)}</select></label>
+          <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">Manuscript file</span><span className="flex items-center gap-3 rounded-xl border border-dashed border-brand/30 bg-secondary/70 px-4 py-4 text-sm text-ink"><Upload size={17} className="text-brand" /><span className="min-w-0 flex-1 truncate">{file?.name || "Choose PDF, DOCX, ePub, TXT or MD"}</span><input type="file" accept=".pdf,.docx,.epub,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain,text/markdown" onChange={chooseFile} className="sr-only" /></span></label>
+          <p className="text-[11px] text-subtle">Up to 20 MB · Use clear chapter headings (e.g. “Chapter 1”) for spoiler protection.</p>
+          <button disabled={busy || !bookId || !file} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-6 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white hover:bg-brand-deep disabled:opacity-40">{busy ? "Reading and indexing…" : "Upload and index book →"}</button>
         </form>
-        {sourceInfo && <div className="mt-6 rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4"><div className="flex items-center gap-2 text-emerald-300"><BadgeCheck size={15} /><span className="font-tech text-[9px] uppercase tracking-widest">Manuscript indexed</span></div><p className="mt-2 break-words text-sm text-ivory">{sourceInfo.file_name}</p><p className="mt-1 text-[10px] text-steel">{sourceInfo.chapter_count > 0 ? `${sourceInfo.chapter_count} chapters · ` : "Chapter structure not detected · "}{new Date(sourceInfo.indexed_at).toLocaleDateString()}</p>
-          <p className={`mt-2 text-[10px] ${sourceInfo.spoiler_safe ? "text-emerald-300" : "text-amber-200"}`}>{sourceInfo.spoiler_safe ? "Reader spoiler guard ready" : "Reader AI locked until chapter headings are detected"}</p></div>}
+        {sourceInfo && <div className="mt-6 rounded-xl border border-emerald-600/20 bg-emerald-600/5 p-4"><div className="flex items-center gap-2 text-emerald-700"><BadgeCheck size={15} /><span className="font-tech text-[11px] uppercase tracking-widest">Manuscript indexed</span></div><p className="mt-2 break-words text-sm text-ink">{sourceInfo.file_name}</p><p className="mt-1 text-[11px] text-subtle">{sourceInfo.chapter_count > 0 ? `${sourceInfo.chapter_count} chapters · ` : "Chapter structure not detected · "}{new Date(sourceInfo.indexed_at).toLocaleDateString()}</p>
+          <p className={`mt-2 text-[11px] ${sourceInfo.spoiler_safe ? "text-emerald-700" : "text-amber-700"}`}>{sourceInfo.spoiler_safe ? "Reader spoiler guard ready" : "Reader AI locked until chapter headings are detected"}</p></div>}
       </section>
 
-      {error && <p role="alert" className="xl:col-span-2 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-200">{error}</p>}
-      {notice && <p role="status" className="xl:col-span-2 rounded-xl border border-flame/20 bg-flame/10 px-4 py-3 text-sm text-flame">{notice}</p>}
+      {error && <p role="alert" className="xl:col-span-2 rounded-xl border border-red-600/20 bg-red-600/5 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {notice && <p role="status" className="xl:col-span-2 rounded-xl border border-brand/20 bg-brand/10 px-4 py-3 text-sm text-brand">{notice}</p>}
 
-      <section className="xl:col-span-2 rounded-2xl border border-ivory/10 p-6">
-        <h3 className="font-display text-2xl text-ivory">Character personalities</h3>
-        <p className="mt-2 text-sm leading-relaxed text-steel">Open the AI Characters tab to edit each character's personality, speech style, background and opening greeting. You can paste a detailed personality prompt there; book knowledge is added from the manuscript above.</p>
+      <section className="xl:col-span-2 rounded-2xl border border-ink/10 p-6">
+        <h3 className="font-display text-2xl text-ink">Character personalities</h3>
+        <p className="mt-2 text-sm leading-relaxed text-subtle">Open the AI Characters tab to edit each character's personality, speech style, background and opening greeting. You can paste a detailed personality prompt there; book knowledge is added from the manuscript above.</p>
       </section>
     </div>
   );

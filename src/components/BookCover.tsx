@@ -10,7 +10,7 @@ export function BookCover({ src, title, alt = title, className = "", eager = fal
     return (
       <div role="img" aria-label={alt || undefined} className={`flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden bg-[#0B1F4D] p-4 text-center text-white ${className}`}>
         <span className="font-luxury text-sm leading-snug">{title}</span>
-        <span className="font-tech text-[8px] uppercase tracking-[0.25em] text-white/70">Yakira Springs</span>
+        <span className="font-tech text-[11px] uppercase tracking-[0.14em] text-white/70">Yakira Springs</span>
       </div>
     );
   }

@@ -169,52 +169,52 @@ function AuthorConsole() {
     setManuscript(file); setError(""); event.target.value = "";
   }
 
-  if (role !== "author") return <section className="min-h-[70vh] pt-40 px-6 text-center"><h1 className="font-display text-4xl text-ivory">Author access only.</h1><p className="mt-3 text-sm text-steel">This console is reserved for the Yakira Springs author account.</p><Link to="/group-chat" className="mt-7 inline-flex text-flame">Back to the reader room →</Link></section>;
+  if (role !== "author") return <section className="min-h-[70vh] pt-40 px-6 text-center"><h1 className="font-display text-4xl text-ink">Author access only.</h1><p className="mt-3 text-sm text-subtle">This console is reserved for the Yakira Springs author account.</p><Link to="/group-chat" className="mt-7 inline-flex text-brand">Back to the reader room →</Link></section>;
 
   return (
     <section className="min-h-[80vh] pt-36 pb-24 px-5">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-5">
-          <div><Link to="/" className="inline-flex items-center gap-2 font-tech text-[9px] uppercase tracking-widest text-steel hover:text-flame"><ArrowLeft size={12} /> Website</Link><p className="mt-5 font-tech text-[9px] uppercase tracking-[0.35em] text-flame">Yakira Springs · Author console</p><h1 className="mt-2 font-display text-4xl md:text-6xl tracking-wider text-ivory">The author's desk.</h1><p className="mt-2 text-sm text-ivory/55">Manage your library and the characters who live inside it.</p></div>
-          <div className="rounded-full border border-flame/25 bg-flame/10 px-4 py-2 font-tech text-[9px] uppercase tracking-widest text-flame">Author account</div>
+          <div><Link to="/" className="inline-flex items-center gap-2 font-tech text-[11px] uppercase tracking-widest text-subtle hover:text-brand"><ArrowLeft size={12} /> Website</Link><p className="mt-5 font-tech text-[11px] uppercase tracking-[0.14em] text-brand">Yakira Springs · Author console</p><h1 className="mt-2 font-display text-4xl md:text-6xl text-ink">The author's desk.</h1><p className="mt-2 text-sm text-ink/55">Manage your library and the characters who live inside it.</p></div>
+          <div className="rounded-full border border-brand/25 bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-brand">Author account</div>
         </div>
 
-        <div className="mt-9 flex flex-wrap gap-2 border-b border-ivory/10 pb-3">
-          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[9px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-flame/50 bg-flame/15 text-ivory" : "border-ivory/10 text-steel hover:text-ivory"}`}><Icon size={14} />{item.label}</button>; })}
+        <div className="mt-9 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
+          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[11px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-brand/50 bg-brand/15 text-ink" : "border-ink/10 text-subtle hover:text-ink"}`}><Icon size={14} />{item.label}</button>; })}
         </div>
 
-        {error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-200">{error}</p>}
-        {notice && <p role="status" className="mt-5 rounded-xl border border-flame/20 bg-flame/10 px-4 py-3 text-sm text-flame">{notice}</p>}
+        {error && <p role="alert" className="mt-5 rounded-xl border border-red-600/20 bg-red-600/5 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {notice && <p role="status" className="mt-5 rounded-xl border border-brand/20 bg-brand/10 px-4 py-3 text-sm text-brand">{notice}</p>}
 
         {tab === "overview" && <div className="mt-8">
           <div className="grid gap-4 sm:grid-cols-3">
-            {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "Characters available", value: characters.filter(c => c.is_active).length, icon: Bot }, { label: "Hidden characters", value: characters.filter(c => !c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="glass-dark rounded-2xl border border-flame/15 p-6"><Icon size={18} className="text-flame" /><p className="mt-5 font-display text-4xl text-ivory">{card.value}</p><p className="mt-1 font-tech text-[9px] uppercase tracking-widest text-steel">{card.label}</p></div>; })}
+            {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "Characters available", value: characters.filter(c => c.is_active).length, icon: Bot }, { label: "Hidden characters", value: characters.filter(c => !c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="panel rounded-2xl border border-brand/15 p-6"><Icon size={18} className="text-brand" /><p className="mt-5 font-display text-4xl text-ink">{card.value}</p><p className="mt-1 font-tech text-[11px] uppercase tracking-widest text-subtle">{card.label}</p></div>; })}
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <button onClick={() => { setTab("books"); editBook(null); }} className="rounded-2xl border border-ivory/10 bg-card/70 p-6 text-left hover:border-flame/40"><BookOpen className="text-flame" /><h2 className="mt-4 font-display text-2xl text-ivory">Add a book</h2><p className="mt-2 text-xs text-steel">Create a new title, edit its details, attach a manuscript and set its price.</p></button>
-            <button onClick={() => { setTab("characters"); editCharacter(null); }} className="rounded-2xl border border-ivory/10 bg-card/70 p-6 text-left hover:border-flame/40"><Bot className="text-flame" /><h2 className="mt-4 font-display text-2xl text-ivory">Create a character</h2><p className="mt-2 text-xs text-steel">Add a character profile, voice, story context and opening greeting.</p></button>
+            <button onClick={() => { setTab("books"); editBook(null); }} className="rounded-2xl border border-ink/10 bg-card/70 p-6 text-left hover:border-brand/40"><BookOpen className="text-brand" /><h2 className="mt-4 font-display text-2xl text-ink">Add a book</h2><p className="mt-2 text-xs text-subtle">Create a new title, edit its details, attach a manuscript and set its price.</p></button>
+            <button onClick={() => { setTab("characters"); editCharacter(null); }} className="rounded-2xl border border-ink/10 bg-card/70 p-6 text-left hover:border-brand/40"><Bot className="text-brand" /><h2 className="mt-4 font-display text-2xl text-ink">Create a character</h2><p className="mt-2 text-xs text-subtle">Add a character profile, voice, story context and opening greeting.</p></button>
           </div>
-          <div className="mt-6 rounded-2xl border border-ivory/10 p-6"><h2 className="font-display text-2xl text-ivory">Reader community</h2><p className="mt-2 text-sm text-steel">Review and answer lasting reader questions from the Q&A board.</p><Link to="/questions" className="mt-4 inline-flex text-xs text-flame">Open reader Q&A →</Link></div>
+          <div className="mt-6 rounded-2xl border border-ink/10 p-6"><h2 className="font-display text-2xl text-ink">Reader community</h2><p className="mt-2 text-sm text-subtle">Review and answer lasting reader questions from the Q&A board.</p><Link to="/questions" className="mt-4 inline-flex text-xs text-brand">Open reader Q&A →</Link></div>
         </div>}
 
         {tab === "ai" && <AuthorAISettings />}
 
         {tab === "books" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <aside className="rounded-2xl border border-ivory/10 bg-card/60 p-4">
-            <button onClick={() => editBook(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-flame/40 bg-flame/10 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory"><Plus size={14} /> New book</button>
-            <div className="space-y-2">{books.map(book => <button key={book.id} onClick={() => editBook(book)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedBook === book.id ? "border-flame/40 bg-flame/10" : "border-transparent hover:border-ivory/10 hover:bg-white/[0.03]"}`}><p className="text-sm text-ivory">{book.title}</p><p className="mt-1 text-[10px] text-steel">{book.is_published ? "Published" : "Draft"} · {book.publication_status}</p></button>)}</div>
+          <aside className="rounded-2xl border border-ink/10 bg-card/60 p-4">
+            <button onClick={() => editBook(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand/10 py-3 font-tech text-[11px] uppercase tracking-widest text-ink"><Plus size={14} /> New book</button>
+            <div className="space-y-2">{books.map(book => <button key={book.id} onClick={() => editBook(book)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedBook === book.id ? "border-brand/40 bg-brand/10" : "border-transparent hover:border-ink/10 hover:bg-paper"}`}><p className="text-sm text-ink">{book.title}</p><p className="mt-1 text-[11px] text-subtle">{book.is_published ? "Published" : "Draft"} · {book.publication_status}</p></button>)}</div>
           </aside>
-          <form onSubmit={saveBook} className="rounded-2xl border border-ivory/10 bg-card/50 p-5 md:p-7">
-            <div className="flex items-center justify-between gap-3"><h2 className="font-display text-3xl text-ivory">{selectedBook ? "Edit book" : "Create book"}</h2>{currentBook && <span className="text-[10px] text-steel">ID · {currentBook.id.slice(0,8)}</span>}</div>
+          <form onSubmit={saveBook} className="rounded-2xl border border-ink/10 bg-card/50 p-5 md:p-7">
+            <div className="flex items-center justify-between gap-3"><h2 className="font-display text-3xl text-ink">{selectedBook ? "Edit book" : "Create book"}</h2>{currentBook && <span className="text-[11px] text-subtle">ID · {currentBook.id.slice(0,8)}</span>}</div>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <Field label="Title"><input required value={bookForm.title} onChange={e => setBookForm(v => ({...v,title:e.target.value}))} className="console-input" /></Field>
               <Field label="URL slug"><input required value={bookForm.slug} onChange={e => setBookForm(v => ({...v,slug:e.target.value}))} placeholder="my-book-title" className="console-input" /></Field>
               <Field label="Subtitle"><input value={bookForm.subtitle} onChange={e => setBookForm(v => ({...v,subtitle:e.target.value}))} className="console-input" /></Field>
               <Field label="Genre"><input value={bookForm.genre} onChange={e => setBookForm(v => ({...v,genre:e.target.value}))} className="console-input" /></Field>
               <div className="flex gap-4 md:col-span-2">
-                <div className="h-36 w-24 shrink-0 overflow-hidden rounded-lg border border-ivory/10"><BookCover src={coverUrl(bookForm.cover_path)} title={bookForm.title || "No cover yet"} eager /></div>
+                <div className="h-36 w-24 shrink-0 overflow-hidden rounded-lg border border-ink/10"><BookCover src={coverUrl(bookForm.cover_path)} title={bookForm.title || "No cover yet"} eager /></div>
                 <div className="min-w-0 flex-1 space-y-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-flame/40 bg-flame/10 px-4 py-2 text-xs text-ivory"><Upload size={14} /> {bookForm.cover_path ? "Replace cover" : "Upload cover"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={uploadCover} disabled={busy} className="sr-only" /></label>
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-xs text-ink"><Upload size={14} /> {bookForm.cover_path ? "Replace cover" : "Upload cover"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={uploadCover} disabled={busy} className="sr-only" /></label>
                   <Field label="Cover image URL or storage path"><input value={bookForm.cover_path} onChange={e => setBookForm(v => ({...v,cover_path:e.target.value}))} className="console-input" /></Field>
                 </div>
               </div>
@@ -226,31 +226,31 @@ function AuthorConsole() {
               <div className="md:col-span-2"><Field label="Short blurb"><textarea rows={2} value={bookForm.short_blurb} onChange={e => setBookForm(v => ({...v,short_blurb:e.target.value}))} className="console-input" /></Field></div>
               <div className="md:col-span-2"><Field label="Full description"><textarea rows={5} value={bookForm.description} onChange={e => setBookForm(v => ({...v,description:e.target.value}))} className="console-input" /></Field></div>
             </div>
-            <div className="md:col-span-2 rounded-xl border border-flame/25 bg-flame/[0.04] p-5">
+            <div className="md:col-span-2 rounded-xl border border-brand/25 bg-brand/[0.04] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div><p className="font-tech text-[9px] uppercase tracking-widest text-flame">Pricing & availability</p><p className="mt-2 max-w-xl text-xs leading-relaxed text-steel">Set the price whenever you are ready. Leave it blank while the price is undecided. This saves the book's pricing preference; online checkout will be activated after the author's payment account is connected.</p></div>
-                  <label className="inline-flex shrink-0 items-center gap-2 text-xs text-ivory/80"><input type="checkbox" checked={bookForm.is_for_sale} onChange={e => setBookForm(v => ({...v,is_for_sale:e.target.checked}))} className="accent-blue-500" /> For sale</label>
+                  <div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">Pricing & availability</p><p className="mt-2 max-w-xl text-xs leading-relaxed text-subtle">Set the price whenever you are ready. Leave it blank while the price is undecided. This saves the book's pricing preference; online checkout will be activated after the author's payment account is connected.</p></div>
+                  <label className="inline-flex shrink-0 items-center gap-2 text-xs text-ink/80"><input type="checkbox" checked={bookForm.is_for_sale} onChange={e => setBookForm(v => ({...v,is_for_sale:e.target.checked}))} className="accent-brand" /> For sale</label>
                 </div>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option><option value="GBP">GBP</option></select></Field>
                   <Field label={`Price (${bookForm.currency})`}><input type="number" min="0" step="0.01" value={bookForm.price} onChange={e => setBookForm(v => ({...v,price:e.target.value}))} placeholder="Leave blank until decided" className="console-input" /></Field>
                 </div>
-                {bookForm.is_for_sale && !bookForm.price.trim() && <p className="mt-3 text-xs text-amber-200">Enter a price before saving this book as for sale.</p>}
-                <p className="mt-3 text-[10px] text-steel">No Paystack account is needed to save these settings. No payment can be collected until checkout is connected.</p>
+                {bookForm.is_for_sale && !bookForm.price.trim() && <p className="mt-3 text-xs text-amber-700">Enter a price before saving this book as for sale.</p>}
+                <p className="mt-3 text-[11px] text-subtle">No Paystack account is needed to save these settings. No payment can be collected until checkout is connected.</p>
               </div>
-              <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-blue-500" />{item.label}</label>)}</div>
-            <div className="mt-6 rounded-xl border border-dashed border-flame/30 bg-flame/[0.04] p-4"><p className="font-tech text-[9px] uppercase tracking-widest text-flame">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ivory"><Upload size={16} className="text-flame" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[10px] text-steel">Private author-only storage. Maximum 20 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[10px] text-steel">Stored: {currentBook.manuscript_path}</p>}</div>
-            <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
+              <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-brand" />{item.label}</label>)}</div>
+            <div className="mt-6 rounded-xl border border-dashed border-brand/30 bg-brand/[0.04] p-4"><p className="font-tech text-[11px] uppercase tracking-widest text-brand">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ink"><Upload size={16} className="text-brand" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[11px] text-subtle">Private author-only storage. Maximum 20 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[11px] text-subtle">Stored: {currentBook.manuscript_path}</p>}</div>
+            <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
           </form>
         </div>}
 
         {tab === "characters" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <aside className="rounded-2xl border border-ivory/10 bg-card/60 p-4">
-            <button onClick={() => editCharacter(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-flame/40 bg-flame/10 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory"><Plus size={14} /> New character</button>
-            <div className="space-y-2">{characters.map(character => <button key={character.id} onClick={() => editCharacter(character)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedCharacter === character.id ? "border-flame/40 bg-flame/10" : "border-transparent hover:border-ivory/10 hover:bg-white/[0.03]"}`}><p className="text-sm text-ivory">{character.name}</p><p className="mt-1 text-[10px] text-steel">{character.role_label || "Character"} · {character.is_active ? "Visible" : "Hidden"}</p></button>)}</div>
+          <aside className="rounded-2xl border border-ink/10 bg-card/60 p-4">
+            <button onClick={() => editCharacter(null)} className="mb-4 flex w-full items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand/10 py-3 font-tech text-[11px] uppercase tracking-widest text-ink"><Plus size={14} /> New character</button>
+            <div className="space-y-2">{characters.map(character => <button key={character.id} onClick={() => editCharacter(character)} className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedCharacter === character.id ? "border-brand/40 bg-brand/10" : "border-transparent hover:border-ink/10 hover:bg-paper"}`}><p className="text-sm text-ink">{character.name}</p><p className="mt-1 text-[11px] text-subtle">{character.role_label || "Character"} · {character.is_active ? "Visible" : "Hidden"}</p></button>)}</div>
           </aside>
-          <form onSubmit={saveCharacter} className="rounded-2xl border border-ivory/10 bg-card/50 p-5 md:p-7">
-            <h2 className="font-display text-3xl text-ivory">{selectedCharacter ? "Edit AI character" : "Create AI character"}</h2>
+          <form onSubmit={saveCharacter} className="rounded-2xl border border-ink/10 bg-card/50 p-5 md:p-7">
+            <h2 className="font-display text-3xl text-ink">{selectedCharacter ? "Edit AI character" : "Create AI character"}</h2>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <Field label="Name"><input required value={characterForm.name} onChange={e => setCharacterForm(v => ({...v,name:e.target.value}))} className="console-input" /></Field>
               <Field label="URL slug"><input required value={characterForm.slug} onChange={e => setCharacterForm(v => ({...v,slug:e.target.value}))} className="console-input" /></Field>
@@ -262,8 +262,8 @@ function AuthorConsole() {
               <Field label="Avatar URL or storage path"><input value={characterForm.avatar_path} onChange={e => setCharacterForm(v => ({...v,avatar_path:e.target.value}))} className="console-input" /></Field>
               <Field label="Display order"><input type="number" value={characterForm.sort_order} onChange={e => setCharacterForm(v => ({...v,sort_order:e.target.value}))} className="console-input" /></Field>
             </div>
-            <label className="mt-5 inline-flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={characterForm.is_active} onChange={e => setCharacterForm(v => ({...v,is_active:e.target.checked}))} className="accent-blue-500" /> Show this character to signed-in readers</label>
-            <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button></div>
+            <label className="mt-5 inline-flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={characterForm.is_active} onChange={e => setCharacterForm(v => ({...v,is_active:e.target.checked}))} className="accent-brand" /> Show this character to signed-in readers</label>
+            <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button></div>
           </form>
         </div>}
       </div>
@@ -272,7 +272,7 @@ function AuthorConsole() {
 }
 
 function Field({ label, children }: { label: string; children: import("react").ReactNode }) {
-  return <label className="block"><span className="mb-2 block font-tech text-[8px] uppercase tracking-widest text-steel">{label}</span>{children}</label>;
+  return <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">{label}</span>{children}</label>;
 }
 
 export function ConsolePage() {

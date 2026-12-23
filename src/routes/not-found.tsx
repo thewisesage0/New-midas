@@ -4,15 +4,15 @@ export function NotFoundPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="font-display text-9xl text-flame text-glow-flame">404</h1>
-        <h2 className="mt-4 font-display text-2xl tracking-widest text-ivory">SIGNAL LOST</h2>
-        <p className="mt-2 font-sans text-sm text-steel">This page has burned away in the static.</p>
+        <h1 className="font-display text-9xl text-brand">404</h1>
+        <h2 className="mt-4 font-display text-2xl text-ink">Page not found</h2>
+        <p className="mt-2 font-sans text-sm text-subtle">The page you were looking for isn’t here.</p>
         <div className="mt-8">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 border border-flame/60 bg-flame/10 px-6 py-3 font-tech text-xs uppercase tracking-widest text-ivory hover:bg-flame/20 transition-all"
+            className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-6 py-3 font-tech text-xs uppercase tracking-widest text-white hover:bg-brand-deep transition-all"
           >
-            Return Home <span className="text-flame">→</span>
+            Return home <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

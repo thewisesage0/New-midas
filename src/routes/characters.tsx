@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { Bot, MessageCircle } from "lucide-react";
 import { coverUrl } from "@/lib/books";
 import { BookCover } from "@/components/BookCover";
-import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
 import { AuthWall } from "@/components/AuthWall";
 import { supabase } from "@/lib/supabase";
@@ -53,36 +52,31 @@ function CharactersLibrary() {
 
   return (
     <>
-      <section className="relative pt-40 pb-16 px-6 overflow-hidden border-b border-flame/10">
-        <EmberField count={18} />
+      <section className="relative pt-40 pb-16 px-6 overflow-hidden border-b border-brand/10">
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading eyebrow="// Character archive" title="Meet the people inside the stories." subtitle="Step into the stories. Talk with the characters without crossing your chapter progress." />
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-flame/20 bg-flame/5 px-4 py-2 font-tech text-[8px] uppercase tracking-[0.2em] text-flame"><Bot size={13} /> {characters.length} character {characters.length === 1 ? "conversation" : "conversations"}</div>
+          <SectionHeading eyebrow="Character archive" title="Meet the people inside the stories." subtitle="Step into the stories. Talk with the characters without crossing your chapter progress." />
+          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-4 py-2 font-tech text-[11px] uppercase tracking-[0.14em] text-brand"><Bot size={13} /> {characters.length} character {characters.length === 1 ? "conversation" : "conversations"}</div>
         </div>
       </section>
 
       <section className="py-20 px-6">
         <div className="mx-auto max-w-6xl">
-          {loading && <p className="mb-5 text-center font-tech text-[9px] uppercase tracking-widest text-steel">Loading the character archive…</p>}
+          {loading && <p className="mb-5 text-center font-tech text-[11px] uppercase tracking-widest text-subtle">Loading the character archive…</p>}
           <div className="grid gap-7 md:grid-cols-2">
             {characters.map((character, index) => {
               return (
-                <article key={character.slug} className="group glass-dark overflow-hidden rounded-xl border border-flame/15 hover:border-flame/45 transition-all">
-                  <div className="relative h-64 overflow-hidden">
-                    {character.cover && <BookCover src={character.cover} title={character.book} className="object-center opacity-55 transition-transform duration-700 group-hover:scale-105" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/25 to-transparent" />
-                    <div className="absolute left-6 bottom-5">
-                      <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{character.role}</p>
-                      <h2 className="mt-2 font-display text-4xl tracking-wider text-ivory">{character.name}</h2>
-                    </div>
-                    <span className="absolute right-5 top-5 font-tech text-[9px] uppercase tracking-widest text-ivory/80">N° {String(index + 1).padStart(2, "0")}</span>
+                <article key={character.slug} className="group panel overflow-hidden rounded-xl border border-brand/15 hover:border-brand/45 transition-all">
+                  <div className="relative h-64 overflow-hidden bg-paper">
+                    {character.cover && <BookCover src={character.cover} title={character.book} className="object-top transition-transform duration-700 group-hover:scale-105" />}
                   </div>
                   <div className="p-6">
-                    <p className="font-sans text-sm leading-relaxed text-ivory/75">{character.description}</p>
+                    <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">{character.role}</p>
+                    <h2 className="mt-2 mb-3 font-display text-4xl text-ink">{character.name}</h2>
+                    <p className="font-sans text-sm leading-relaxed text-ink/75">{character.description}</p>
                     <div className="mt-6 border-t border-border/60 pt-5">
-                      <p className="font-tech text-[9px] uppercase tracking-[0.25em] text-steel">From the novel</p>
-                      <p className="mt-2 font-display text-lg tracking-wider text-ivory">{character.book}</p>
-                      <a href={`/character-chat?character=${encodeURIComponent(character.slug)}`} className="mt-5 inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-6 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/25"><MessageCircle size={13} /> Chat with {character.name}</a>
+                      <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-subtle">From the novel</p>
+                      <p className="mt-2 font-display text-lg text-ink">{character.book}</p>
+                      <a href={`/character-chat?character=${encodeURIComponent(character.slug)}`} className="mt-5 inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-6 py-3 font-tech text-[11px] uppercase tracking-widest text-white hover:bg-brand-deep"><MessageCircle size={13} /> Chat with {character.name}</a>
                     </div>
                   </div>
                 </article>

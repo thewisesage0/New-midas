@@ -41,7 +41,6 @@ export function SiteHeader() {
           <Link to="/" className="group flex items-center gap-3 shrink-0" onClick={() => setOpen(false)}>
             <span className="relative grid h-9 w-9 place-items-center border border-blue-200 bg-blue-50 rounded-full">
               <span className="font-serif text-sm font-semibold italic text-blue-700 tracking-wider">Y</span>
-              <span className="absolute inset-0 rounded-full animate-pulse bg-blue-100/60" />
             </span>
             <span className="font-semibold text-[13px] md:text-sm tracking-[0.16em] text-slate-900 whitespace-nowrap">
               YAKIRA <span className="text-blue-600">SPRINGS</span>
@@ -65,15 +64,15 @@ export function SiteHeader() {
 
           <div className="hidden md:flex items-center gap-2 shrink-0">
             {user ? <>
-              {role === "author" && <Link to="/console" className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[10px] font-semibold tracking-widest text-blue-700 hover:bg-blue-100">Console</Link>}
+              {role === "author" && <Link to="/console" className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[11px] font-semibold tracking-widest text-blue-700 hover:bg-blue-100">Console</Link>}
               <Link to="/profile" title="Edit profile" className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 hover:border-blue-300">
-                <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-50 text-[10px] text-slate-800">{avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : (profile?.display_name || "R").slice(0,1).toUpperCase()}</span>
-                <span className="max-w-24 truncate text-[10px] font-semibold tracking-wide text-slate-700">{profile?.username || "Account"}</span>
+                <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-50 text-[11px] text-slate-800">{avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : (profile?.display_name || "R").slice(0,1).toUpperCase()}</span>
+                <span className="max-w-24 truncate text-[11px] font-semibold tracking-wide text-slate-700">{profile?.username || "Account"}</span>
               </Link>
-            </> : <Link to="/auth" className="rounded-full border border-blue-600 bg-blue-600 px-5 py-2.5 text-[10px] font-semibold tracking-wide text-white shadow-[0_5px_16px_rgba(10,92,255,0.18)] hover:bg-blue-700 transition-all">Sign in / Join <span aria-hidden="true">↗</span></Link>}
+            </> : <Link to="/auth" className="rounded-full border border-blue-600 bg-blue-600 px-5 py-2.5 text-[11px] font-semibold tracking-wide text-white shadow-[0_5px_16px_rgba(10,92,255,0.18)] hover:bg-blue-700 transition-all">Sign in / Join <span aria-hidden="true">↗</span></Link>}
           </div>
 
-          <button onClick={() => setOpen(!open)} className="xl:hidden rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-[10px] font-semibold tracking-widest text-blue-700" aria-label="Toggle menu" aria-expanded={open}>
+          <button onClick={() => setOpen(!open)} className="xl:hidden rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-[11px] font-semibold tracking-widest text-blue-700" aria-label="Toggle menu" aria-expanded={open}>
             {open ? "CLOSE" : "MENU"}
           </button>
         </div>
