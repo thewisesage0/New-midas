@@ -40,7 +40,7 @@ async function extractPdf(file: File) {
     const page = await document.getPage(pageNumber);
     const text = await page.getTextContent();
     const items = text.items as Array<{ str?: string; hasEOL?: boolean }>;
-    const lines = items.map(item => (item.str || "") + (item.hasEOL ? "\\n" : " ")).join("").trim();
+    const lines = items.map(item => (item.str || "") + (item.hasEOL ? "\n" : " ")).join("").trim();
     pages.push(lines);
     page.cleanup();
   }
@@ -110,7 +110,7 @@ export async function extractManuscriptText(file: File): Promise<string> {
 }
 
 export function hasChapterHeadings(text: string) {
-  const headingRegex = /^\\s*(?:(?:chapter|chapitre)\\s+(?:\\d+|[ivxlcdm]+|[a-z]+(?:[\\s-]+[a-z]+)?)\\b[^\\n]{0,120}|prologue|epilogue)\\s*$/gim;
+  const headingRegex = /^\s*(?:(?:chapter|chapitre)\s+(?:\d+|[ivxlcdm]+|[a-z]+(?:[\s-]+[a-z]+)?)\b[^\n]{0,120}|prologue|epilogue)\s*$/gim;
   return [...normaliseText(text).matchAll(headingRegex)].length > 0;
 }
 
