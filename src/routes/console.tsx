@@ -27,7 +27,7 @@ function AuthorConsole() {
   const load = useCallback(async () => {
     const [{ data: bookRows, error: bookError }, { data: characterRows, error: characterError }] = await Promise.all([
       db.from("books").select("*").order("created_at", { ascending: false }),
-      db.from("ai_characters").select("*").eq("is_active", true).order("sort_order"),
+      db.from("ai_characters").select("*").order("sort_order"),
     ]);
     if (bookError || characterError) { setError(bookError?.message || characterError?.message || "Could not load console data."); return; }
     setBooks((bookRows ?? []) as BookRow[]);
@@ -134,7 +134,7 @@ function AuthorConsole() {
     if (!file) return;
     const valid = file.name.toLowerCase().endsWith(".pdf") || file.name.toLowerCase().endsWith(".epub");
     if (!valid) { setError("Choose a PDF or ePub file."); event.target.value = ""; return; }
-    if (file.size > 40 * 1024 * 1024) { setError("File must be 40 MB or smaller."); event.target.value = ""; return; }
+    if (file.size > 20 * 1024 * 1024) { setError("File must be 20 MB or smaller (the storage limit)."); event.target.value = ""; return; }
     setManuscript(file); setError(""); event.target.value = "";
   }
 
