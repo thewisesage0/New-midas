@@ -10,7 +10,7 @@ const PUBLIC_PAGES: Record<string, { title: string; description?: string }> = {
   "/about": { title: "About — Yakira Springs", description: "About Yakira Springs, author of romance and paranormal fiction." },
 };
 const PRIVATE_PAGES: Record<string, string> = {
-  "/auth": "Sign in", "/profile": "Your profile", "/console": "Author desk", "/characters": "Characters",
+  "/auth": "Sign in", "/reset-password": "Reset password", "/profile": "Your profile", "/console": "Author desk", "/characters": "Characters",
   "/character-chat": "Character chat", "/group-chat": "Reader room", "/questions": "Reader Q&A",
 };
 

@@ -68,6 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!alive) return;
       setSession(next);
       setLoading(false);
+      // If Supabase sends a reset link to another page, still ask for the new password.
+      if (_event === "PASSWORD_RECOVERY" && window.location.pathname !== "/reset-password") window.location.replace("/reset-password");
       if (next?.user) {
         window.setTimeout(() => { if (alive) void loadProfile(next.user.id); }, 0);
       } else {

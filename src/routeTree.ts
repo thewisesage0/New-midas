@@ -13,6 +13,7 @@ const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: "/about"
 const charactersRoute = createRoute({ getParentRoute: () => rootRoute, path: "/characters", component: lazyRouteComponent(() => import("@/routes/characters"), "CharactersPage") });
 const groupChatRoute = createRoute({ getParentRoute: () => rootRoute, path: "/group-chat", component: lazyRouteComponent(() => import("@/routes/group-chat"), "GroupChatPage") });
 const authRoute = createRoute({ getParentRoute: () => rootRoute, path: "/auth", component: lazyRouteComponent(() => import("@/routes/auth"), "AuthPage") });
+const resetPasswordRoute = createRoute({ getParentRoute: () => rootRoute, path: "/reset-password", component: lazyRouteComponent(() => import("@/routes/reset-password"), "ResetPasswordPage") });
 const profileRoute = createRoute({ getParentRoute: () => rootRoute, path: "/profile", component: lazyRouteComponent(() => import("@/routes/profile"), "ProfilePage") });
 const questionsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/questions", component: lazyRouteComponent(() => import("@/routes/questions"), "QuestionsPage") });
 const consoleRoute = createRoute({ getParentRoute: () => rootRoute, path: "/console", component: lazyRouteComponent(() => import("@/routes/console"), "ConsolePage") });
@@ -28,6 +29,7 @@ export const routeTree = rootRoute.addChildren([
   groupChatRoute,
   authRoute,
   profileRoute,
+  resetPasswordRoute,
   questionsRoute,
   consoleRoute,
   characterChatRoute,
