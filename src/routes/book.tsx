@@ -1,5 +1,6 @@
 import { Link, useParams } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { BuyBook } from "@/components/BuyBook";
 import { BookCover } from "@/components/BookCover";
 import { useBooks } from "@/lib/books";
 import { useSeo } from "@/lib/seo";
@@ -34,7 +35,7 @@ export function BookPage() {
             <h1 className="mt-3 font-display text-4xl leading-none text-ink md:text-6xl">{book.title}</h1>
             <p className="mt-2 text-sm text-subtle">by Yakira Springs</p>
             <p className="mt-6 whitespace-pre-line leading-relaxed text-ink/85">{book.description}</p>
-            {book.price && <p className="mt-4 text-sm text-ink">{book.price} · direct purchase coming soon</p>}
+            <BuyBook bookId={book.id} slug={book.slug} fallbackPrice={book.price} />
             <ul className="mt-6 flex flex-wrap gap-2">{(book.tropes.length ? book.tropes : book.tags).map(item => <li key={item} className="rounded-full border border-brand/30 px-3 py-1 text-[11px] text-ink/80">{item}</li>)}</ul>
             <div className="mt-8 flex flex-wrap gap-3">
               {book.links.map(link => <a key={link.url} href={link.url} target="_blank" rel="noreferrer" className="rounded-full bg-brand px-6 py-3 text-xs font-semibold text-white hover:bg-brand-deep">{link.kind === "video" ? "Watch on" : "Read on"} {link.platform} ↗</a>)}

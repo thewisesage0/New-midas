@@ -88,6 +88,7 @@ function ProfileEditor() {
             <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">Display name</span><input value={displayName} onChange={e => setDisplayName(e.target.value)} className="w-full rounded-xl border border-ink/10 bg-secondary/70 px-4 py-3.5 text-sm text-ink outline-none focus:border-brand/50" /></label>
             <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">Bio</span><textarea rows={3} maxLength={180} value={bio} onChange={e => setBio(e.target.value)} placeholder="A little about your reading taste…" className="w-full resize-y rounded-xl border border-ink/10 bg-secondary/70 px-4 py-3.5 text-sm text-ink outline-none placeholder:text-subtle/60 focus:border-brand/50" /></label>
             <p className="text-xs text-subtle">Email: {user?.email}</p>
+            <Link to="/purchases" className="inline-block text-xs text-brand underline">My books</Link>
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
             {notice && <p role="status" className="text-sm text-brand">{notice}</p>}
             <button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-50"><Save size={14} /> {busy ? "Saving…" : "Save profile"}</button>

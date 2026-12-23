@@ -68,7 +68,7 @@ export function BooksPage() {
                   <div className="mt-5">
                     <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">{book.genre}</p>
                     <h3 className="mt-2 font-display text-2xl text-ink group-hover:text-brand transition-colors"><Link to="/books/$slug" params={{ slug: book.slug }}>{highlight(book.title, query)}</Link></h3>
-                    {book.price && <p className="mt-2 text-sm text-ink/80">{book.price} · direct purchase coming soon</p>}
+                    {book.price && <p className="mt-2 text-sm text-ink/80">{book.price}</p>}
                     <div className="mt-4 flex gap-3">
                       {book.links[0] && <a href={book.links[0].url} target="_blank" rel="noreferrer" className="flex-1 text-center rounded-full border border-brand bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink hover:bg-brand/25 transition-all">Read Now →</a>}
                       <button onClick={() => setOpen(book)} className="flex-1 rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/80 hover:border-brand hover:text-brand transition-all">View More</button>
@@ -92,7 +92,7 @@ export function BooksPage() {
               <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">{open.genre}</p>
               <h3 className="mt-3 font-display text-4xl md:text-5xl text-ink leading-[0.9]">{open.title}</h3>
               <p className="mt-6 whitespace-pre-line font-luxury italic text-base text-ink/85 leading-relaxed">{open.description}</p>
-              {open.price && <p className="mt-4 text-sm text-ink">{open.price} · direct purchase coming soon</p>}
+              {open.price && <p className="mt-4 text-sm text-ink">{open.price}</p>}
               <div className="mt-6">
                 <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-subtle mb-3">{open.tropes.length ? "Tropes" : "Tags"}</p>
                 <div className="flex flex-wrap gap-2">{(open.tropes.length ? open.tropes : open.tags).map((t) => (<span key={t} className="font-tech text-[11px] uppercase tracking-widest text-ink/80 border border-brand/30 rounded-full px-3 py-1">{t}</span>))}</div>

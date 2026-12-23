@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { Receipt, Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { AuthorSales } from "@/components/AuthorSales";
+import { SaleFile } from "@/components/SaleFile";
 import { AuthorAISettings } from "@/components/AuthorAISettings";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,7 +17,7 @@ type CharacterRow = { id: string; book_id: string | null; name: string; slug: st
 
 function AuthorConsole() {
   const { user, profile, role } = useAuth();
-  const [tab, setTab] = useState<"overview" | "books" | "characters" | "ai">("overview");
+  const [tab, setTab] = useState<"overview" | "books" | "characters" | "ai" | "sales">("overview");
   const [books, setBooks] = useState<BookRow[]>([]);
   const [characters, setCharacters] = useState<CharacterRow[]>([]);
   const [selectedBook, setSelectedBook] = useState<string>("");
@@ -151,6 +153,7 @@ function AuthorConsole() {
     if (!window.confirm(`Delete “${currentBook.title}” for good? Its indexed manuscript, comments and ratings go with it. This can’t be undone. To only hide it, untick Published instead.`)) return;
     setBusy(true); setError(""); setNotice("");
     const { data: sources } = await db.from("book_ai_sources").select("storage_path").eq("book_id", currentBook.id);
+    const { data: sale } = await db.from("book_files").select("manuscript_path").eq("book_id", currentBook.id).maybeSingle();
     const { data: removed, error: deleteError } = await db.from("books").delete().eq("id", currentBook.id).select("id");
     if (deleteError || !removed?.length) {
       setError(deleteError?.code === "23503" ? "This book has purchase records, so it can’t be deleted. Untick Published to hide it." : deleteError?.message || "The book was not deleted.");
@@ -163,6 +166,7 @@ function AuthorConsole() {
     let leftover = false;
     if (manuscripts.length) leftover = Boolean((await db.storage.from("book-manuscripts").remove(manuscripts)).error);
     if (cover) leftover = Boolean((await db.storage.from("book-covers").remove([cover])).error) || leftover;
+    if (sale) leftover = Boolean((await db.storage.from("book-downloads").remove([sale.manuscript_path])).error) || leftover;
     editBook(null);
     setNotice(leftover ? "Book deleted, but some of its uploaded files could not be removed." : "Book deleted.");
     void queryClient.invalidateQueries({ queryKey: ["books"] });
@@ -214,7 +218,7 @@ function AuthorConsole() {
         </div>
 
         <div className="mt-9 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
-          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[11px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-brand/50 bg-brand/15 text-ink" : "border-ink/10 text-subtle hover:text-ink"}`}><Icon size={14} />{item.label}</button>; })}
+          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }, { id: "sales", label: "Sales", icon: Receipt }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[11px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-brand/50 bg-brand/15 text-ink" : "border-ink/10 text-subtle hover:text-ink"}`}><Icon size={14} />{item.label}</button>; })}
         </div>
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-600/20 bg-red-600/5 px-4 py-3 text-sm text-red-700">{error}</p>}
@@ -232,6 +236,7 @@ function AuthorConsole() {
         </div>}
 
         {tab === "ai" && <AuthorAISettings />}
+        {tab === "sales" && <AuthorSales />}
 
         {tab === "books" && <div className="mt-8 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="rounded-2xl border border-ink/10 bg-card/60 p-4">
@@ -262,17 +267,18 @@ function AuthorConsole() {
             </div>
             <div className="md:col-span-2 rounded-xl border border-brand/25 bg-brand/[0.04] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">Pricing & availability</p><p className="mt-2 max-w-xl text-xs leading-relaxed text-subtle">Set the price whenever you are ready. Leave it blank while the price is undecided. This saves the book's pricing preference; online checkout will be activated after the author's payment account is connected.</p></div>
+                  <div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">Pricing & availability</p><p className="mt-2 max-w-xl text-xs leading-relaxed text-subtle">Set the price whenever you are ready. Leave it blank while the price is undecided. To sell a book, set a price, add the file buyers download, and tick For sale.</p></div>
                   <label className="inline-flex shrink-0 items-center gap-2 text-xs text-ink/80"><input type="checkbox" checked={bookForm.is_for_sale} onChange={e => setBookForm(v => ({...v,is_for_sale:e.target.checked}))} className="accent-brand" /> For sale</label>
                 </div>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option><option value="GBP">GBP</option></select></Field>
+                  <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option></select></Field>
                   <Field label={`Price (${bookForm.currency})`}><input type="number" min="0" step="0.01" value={bookForm.price} onChange={e => setBookForm(v => ({...v,price:e.target.value}))} placeholder="Leave blank until decided" className="console-input" /></Field>
                 </div>
                 {bookForm.is_for_sale && !bookForm.price.trim() && <p className="mt-3 text-xs text-amber-700">Enter a price before saving this book as for sale.</p>}
-                <p className="mt-3 text-[11px] text-subtle">No Paystack account is needed to save these settings. No payment can be collected until checkout is connected.</p>
+                <p className="mt-3 text-[11px] text-subtle">No money can be collected until Paystack is connected with a live key. US dollar sales need Paystack’s approval first.</p>
               </div>
               <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-brand" />{item.label}</label>)}</div>
+            {currentBook && user ? <SaleFile key={currentBook.id} bookId={currentBook.id} userId={user.id} /> : <p className="mt-4 text-xs text-subtle">Save the book first, then add the file buyers download.</p>}
             <div className="mt-6 rounded-xl border border-dashed border-brand/30 bg-brand/[0.04] p-4"><p className="font-tech text-[11px] uppercase tracking-widest text-brand">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ink"><Upload size={16} className="text-brand" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[11px] text-subtle">Private author-only storage. Maximum 20 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[11px] text-subtle">Stored: {currentBook.manuscript_path}</p>}</div>
             <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
             {currentBook && <button type="button" onClick={() => void deleteBook()} disabled={busy} className="ml-3 inline-flex items-center gap-2 rounded-full border border-red-600/30 px-6 py-3.5 text-[11px] uppercase tracking-widest text-red-700 hover:bg-red-600/5 disabled:opacity-40"><Trash2 size={14} />Delete book</button>}
