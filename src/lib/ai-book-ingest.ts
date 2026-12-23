@@ -109,11 +109,6 @@ export async function extractManuscriptText(file: File): Promise<string> {
   return cleaned;
 }
 
-export function hasChapterHeadings(text: string) {
-  const headingRegex = /^\s*(?:(?:chapter|chapitre)\s+(?:\d+|[ivxlcdm]+|[a-z]+(?:[\s-]+[a-z]+)?)\b[^\n]{0,120}|prologue|epilogue)\s*$/gim;
-  return [...normaliseText(text).matchAll(headingRegex)].length > 0;
-}
-
 const wordNumbers: Record<string, number> = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
@@ -137,17 +132,32 @@ function chapterNumberFromHeading(heading: string, fallback: number) {
     }
     if (total > 0 && total < 1000) return total;
   }
-  const words = heading.toLowerCase().replace(/^chapter\s+/, "").match(/[a-z]+/g) || [];
-  const firstWord = words[0] ?? "";
-  const secondWord = words[1] ?? "";
-  const tens = wordNumbers[firstWord] || 0;
-  const ones = wordNumbers[secondWord] || 0;
-  if (tens && tens >= 20 && tens % 10 === 0 && ones > 0 && ones < 10) return tens + ones;
-  if (tens > 0) return tens;
-  return fallback;
+  const words = heading.toLowerCase().replace(/^(chapter|chapitre)\s+/, "").match(/[a-z]+/g) || [];
+  const hundredAt = words[1] === "hundred" ? 1 : -1;
+  if (hundredAt > 0 && (wordNumbers[words[0] ?? ""] ?? 0) < 10) {
+    const rest = words.slice(2).filter(word => word !== "and");
+    return (wordNumbers[words[0] ?? ""] ?? 0) * 100 + smallNumber(rest[0], rest[1]);
+  }
+  return smallNumber(words[0], words[1]) || fallback;
 }
 
-export function splitIntoChapters(text: string): IndexedChapter[] {
+function smallNumber(first = "", second = "") {
+  const tens = wordNumbers[first] || 0;
+  const ones = wordNumbers[second] || 0;
+  return tens >= 20 && tens % 10 === 0 && ones > 0 && ones < 10 ? tens + ones : tens;
+}
+
+const EPILOGUE = 999999;
+
+export type ManuscriptIndex = {
+  chapters: IndexedChapter[];
+  /** Highest chapter a reader can choose; 0 when reader chat must stay locked. */
+  chapterCount: number;
+  hasEpilogue: boolean;
+  problem: string | null;
+};
+
+export function indexManuscript(text: string): ManuscriptIndex {
   const clean = normaliseText(text);
   const headingRegex = /^\s*(?:(?:chapter|chapitre)\s+(?:\d+|[ivxlcdm]+|[a-z]+(?:[\s-]+[a-z]+)?)\b[^\n]{0,120}|prologue|epilogue)\s*$/gim;
   const headings = [...clean.matchAll(headingRegex)];
@@ -168,10 +178,35 @@ export function splitIntoChapters(text: string): IndexedChapter[] {
     });
   }
 
+  const numbered = sections.map(section => ({ ...section, number: chapterNumberFromHeading(section.title, section.fallback) }));
+
+  // A table of contents is a run of headings with almost no text, after which numbering starts again.
+  const start = numbered[0]?.title === "Opening" ? 1 : 0;
+  let tail = start;
+  while (tail < numbered.length && numbered[tail].body.length < 200) tail++;
+  if (tail - start >= 2 && tail + 1 < numbered.length && numbered[tail + 1].number <= numbered[tail].number) {
+    for (let i = start; i <= tail; i++) Object.assign(numbered[i], { number: 0, title: "Opening" });
+  }
+
+  // Spoiler protection relies on numbers only ever moving forward through the book.
+  let highest = 0;
+  let seenEpilogue = false;
+  let inOrder = true;
+  for (const section of numbered) {
+    if (!section.body || section.number === 0) continue;
+    if (section.number === EPILOGUE) { seenEpilogue = true; continue; }
+    if (seenEpilogue || section.number < highest) inOrder = false;
+    highest = Math.max(highest, section.number);
+  }
+  // The epilogue becomes the step after the last chapter, so finished readers can reach it.
+  if (inOrder && highest > 0) {
+    for (const section of numbered) if (section.number === EPILOGUE) section.number = highest + 1;
+  }
+
   const indexed: IndexedChapter[] = [];
-  for (const section of sections) {
+  for (const section of numbered) {
     if (!section.body) continue;
-    const chapterNumber = chapterNumberFromHeading(section.title, section.fallback);
+    const chapterNumber = section.number;
     const maxPartLength = 6500;
     const paragraphs = section.body.split(/\n\s*\n/);
     let current = "";
@@ -205,5 +240,13 @@ export function splitIntoChapters(text: string): IndexedChapter[] {
 
   if (indexed.length === 0) throw new Error("No chapter text could be indexed from this manuscript.");
   if (indexed.length > 1200) throw new Error("This manuscript created too many text sections. Please upload a smaller or cleaner file.");
-  return indexed;
+  const problem = headings.length === 0 || highest === 0
+    ? "No chapter headings were detected."
+    : !inOrder ? "Chapter numbers repeat or go backwards (for example, numbering restarts in a new part)." : null;
+  return {
+    chapters: indexed,
+    chapterCount: problem ? 0 : highest + (seenEpilogue ? 1 : 0),
+    hasEpilogue: seenEpilogue,
+    problem,
+  };
 }

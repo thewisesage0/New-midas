@@ -139,6 +139,10 @@ Deno.serve(async (request: Request) => {
         admin.from("book_ai_sources").select("chapter_count,spoiler_safe").eq("book_id", character.book_id).maybeSingle(),
         admin.rpc("yakira_ai_key_configured"),
       ]);
+      const { data: epilogue } = source?.chapter_count
+        ? await admin.from("ai_book_chapters").select("chapter_title").eq("book_id", character.book_id)
+          .eq("chapter_number", source.chapter_count).ilike("chapter_title", "epilogue%").limit(1)
+        : { data: null };
       if (bookError) throw bookError;
       if (configError) throw configError;
       if (!book || (!book.is_published && !isAuthor)) return respond({ error: "This story is not available yet." }, 404);
@@ -150,6 +154,7 @@ Deno.serve(async (request: Request) => {
         greeting: character.greeting,
         book: { id: book.id, title: book.title, short_blurb: book.short_blurb },
         chapterCount: source?.chapter_count || 0,
+        hasEpilogue: Boolean(epilogue?.length),
         spoilerSafe: Boolean(source?.spoiler_safe),
         aiConfigured: Boolean(configured),
         isAuthor,
@@ -231,15 +236,22 @@ Deno.serve(async (request: Request) => {
         return respond({ error: "Choose a chapter within the indexed manuscript." }, 400);
       }
 
-      const { data: chapterRows, error: chapterError } = await admin
-        .from("ai_book_chapters")
-        .select("chapter_number,part_number,chapter_title,content")
-        .eq("book_id", book.id)
-        .lte("chapter_number", isAuthor ? 999999 : chapterNumber)
-        .order("chapter_number", { ascending: true })
-        .order("part_number", { ascending: true })
-        .limit(1200);
-      if (chapterError) throw chapterError;
+      // The API returns at most 1,000 rows per request, so read long books in pages.
+      const chapterRows: any[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data: page, error: chapterError } = await admin
+          .from("ai_book_chapters")
+          .select("chapter_number,part_number,chapter_title,content")
+          .eq("book_id", book.id)
+          .lte("chapter_number", isAuthor ? 999999 : chapterNumber)
+          .order("chapter_number", { ascending: true })
+          .order("part_number", { ascending: true })
+          .order("id", { ascending: true })
+          .range(from, from + 999);
+        if (chapterError) throw chapterError;
+        chapterRows.push(...(page ?? []));
+        if (!page || page.length < 1000) break;
+      }
       if (!chapterRows?.length) {
         return respond({ error: "This book has not been indexed for character chat yet. The author needs to upload its manuscript in the Author Console first." }, 409);
       }
@@ -264,29 +276,46 @@ Deno.serve(async (request: Request) => {
       ].join("\n\n");
 
       const input = [...cleanHistory(body.history), { role: "user", content: message }];
-      const aiResponse = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ model: MODEL, reasoning: { effort: "low" }, instructions, input, max_output_tokens: 700, store: false }),
-        signal: AbortSignal.timeout(50000),
-      });
-      const responseData = await aiResponse.json().catch(() => ({}));
-      if (!aiResponse.ok) {
-        console.error("OpenAI response error:", aiResponse.status, responseData?.error?.message || "Unknown provider error");
-        const safeMessage = aiResponse.status === 401
-          ? "The saved OpenAI key was rejected. The author should check or replace it in AI Settings."
-          : aiResponse.status === 429
-            ? "The AI account rate limit or balance has been reached. Please try later."
-            : "The character could not reply just now. Please try again.";
-        return respond({ error: safeMessage }, aiResponse.status === 429 ? 429 : 502);
+      // Count the message before calling the provider, so parallel requests can't slip past the cap.
+      if (!isAuthor) {
+        const { data: claim, error: claimError } = await admin.rpc("claim_ai_message", { p_user_id: user.id });
+        if (claimError) throw claimError;
+        if (claim !== "ok") {
+          return respond({ error: claim === "reader_limit"
+            ? "You have used today's character messages. Come back tomorrow."
+            : "The characters have reached today's message limit. Come back tomorrow." }, 429);
+        }
       }
-      const outputText = typeof responseData.output_text === "string"
-        ? responseData.output_text
-        : (responseData.output || []).flatMap((item: any) => item.content || [])
-          .filter((item: any) => item.type === "output_text" && typeof item.text === "string")
-          .map((item: any) => item.text).join("\n").trim();
-      if (!outputText) return respond({ error: "The character returned an empty reply. Try again." }, 502);
-      return respond({ reply: outputText });
+
+      let answered = false;
+      try {
+        const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: MODEL, reasoning: { effort: "low" }, instructions, input, max_output_tokens: 700, store: false }),
+          signal: AbortSignal.timeout(50000),
+        });
+        const responseData = await aiResponse.json().catch(() => ({}));
+        if (!aiResponse.ok) {
+          console.error("OpenAI response error:", aiResponse.status, responseData?.error?.message || "Unknown provider error");
+          const safeMessage = aiResponse.status === 401
+            ? "The saved OpenAI key was rejected. The author should check or replace it in AI Settings."
+            : aiResponse.status === 429
+              ? "The AI account rate limit or balance has been reached. Please try later."
+              : "The character could not reply just now. Please try again.";
+          return respond({ error: safeMessage }, aiResponse.status === 429 ? 429 : 502);
+        }
+        const outputText = typeof responseData.output_text === "string"
+          ? responseData.output_text
+          : (responseData.output || []).flatMap((item: any) => item.content || [])
+            .filter((item: any) => item.type === "output_text" && typeof item.text === "string")
+            .map((item: any) => item.text).join("\n").trim();
+        if (!outputText) return respond({ error: "The character returned an empty reply. Try again." }, 502);
+        answered = true;
+        return respond({ reply: outputText });
+      } finally {
+        if (!answered && !isAuthor) await admin.rpc("release_ai_message", { p_user_id: user.id });
+      }
     }
 
     return respond({ error: "Unknown AI action." }, 400);

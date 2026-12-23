@@ -2,7 +2,8 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { BadgeCheck, BookOpen, Eye, EyeOff, FileText, KeyRound, LockKeyhole, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
-import { extractManuscriptText, hasChapterHeadings, splitIntoChapters } from "@/lib/ai-book-ingest";
+import { extractManuscriptText, indexManuscript } from "@/lib/ai-book-ingest";
+import { functionError } from "@/lib/function-error";
 
 const db = supabase as any;
 type BookOption = { id: string; title: string };
@@ -20,13 +21,15 @@ export function AuthorAISettings() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [limits, setLimits] = useState<{ reader_daily: string; site_daily: string } | null>(null);
 
   async function refreshStatus() {
     setChecking(true);
     const { data, error: invokeError } = await supabase.functions.invoke("yakira-ai", { body: { action: "status" } });
-    if (invokeError || data?.error) {
+    const failure = await functionError(data, invokeError, "Could not check the AI connection.");
+    if (failure) {
       setConfigured(false);
-      setError(data?.error || "Could not check the AI connection.");
+      setError(failure);
     } else {
       setConfigured(Boolean(data.configured));
     }
@@ -35,6 +38,9 @@ export function AuthorAISettings() {
 
   useEffect(() => {
     void refreshStatus();
+    db.from("ai_limits").select("reader_daily,site_daily").maybeSingle().then(({ data }: { data: { reader_daily: number; site_daily: number } | null }) => {
+      if (data) setLimits({ reader_daily: String(data.reader_daily), site_daily: String(data.site_daily) });
+    });
     db.from("books").select("id,title").order("title").then(({ data }: { data: BookOption[] | null }) => {
       setBooks(data ?? []);
       if (data?.length) setBookId(current => current || data[0].id);
@@ -58,13 +64,26 @@ export function AuthorAISettings() {
     const { data, error: invokeError } = await supabase.functions.invoke("yakira-ai", {
       body: { action: "configure", apiKey: apiKey.trim() },
     });
-    if (invokeError || data?.error) {
-      setError(data?.error || "The API key could not be saved.");
+    const failure = await functionError(data, invokeError, "The API key could not be saved.");
+    if (failure) {
+      setError(failure);
     } else {
       setConfigured(true);
       setApiKey("");
       setNotice("AI connection saved securely. The key is stored in Supabase Vault, not in the website.");
     }
+    setBusy(false);
+  }
+
+  async function saveLimits(event: FormEvent) {
+    event.preventDefault();
+    if (!limits) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: limitError } = await db.from("ai_limits")
+      .update({ reader_daily: Number(limits.reader_daily), site_daily: Number(limits.site_daily) })
+      .eq("id", true).select("id").single();
+    if (limitError) setError("The limits could not be saved. Use whole numbers: up to 1,000 per reader and 100,000 in total.");
+    else setNotice("Daily message limits saved.");
     setBusy(false);
   }
 
@@ -91,10 +110,7 @@ export function AuthorAISettings() {
     let newPath = "";
     try {
       const extracted = await extractManuscriptText(file);
-      const safeHeadings = hasChapterHeadings(extracted);
-      const chapters = splitIntoChapters(extracted);
-      const chapterNumbers = chapters.map(item => item.chapter_number).filter(value => value > 0 && value < 999999);
-      const safeChapterCount = safeHeadings && chapterNumbers.length ? Math.max(...chapterNumbers) : 0;
+      const { chapters, chapterCount, problem } = indexManuscript(extracted);
       const extension = file.name.split(".").pop()?.toLowerCase() || "txt";
       const mimeType = file.type || (
         extension === "pdf" ? "application/pdf" :
@@ -105,56 +121,43 @@ export function AuthorAISettings() {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
       newPath = `${user.id}/ai-library/${bookId}/${Date.now()}-${safeName}`;
 
-      const { data: oldSource } = await db.from("book_ai_sources").select("storage_path").eq("book_id", bookId).maybeSingle();
       const { error: uploadError } = await db.storage.from("book-manuscripts").upload(newPath, file, {
         upsert: false,
         contentType: mimeType,
       });
       if (uploadError) throw uploadError;
 
-      const { error: clearError } = await db.from("ai_book_chapters").delete().eq("book_id", bookId);
-      if (clearError) throw clearError;
-
-      for (let offset = 0; offset < chapters.length; offset += 25) {
-        const batch = chapters.slice(offset, offset + 25).map(chapter => ({
-          book_id: bookId,
-          chapter_number: chapter.chapter_number,
-          part_number: chapter.part_number,
-          chapter_title: chapter.chapter_title,
-          content: chapter.content,
-        }));
-        const { error: insertError } = await db.from("ai_book_chapters").insert(batch);
-        if (insertError) throw insertError;
-      }
-
-      const { error: sourceError } = await db.from("book_ai_sources").upsert({
-        book_id: bookId,
-        storage_path: newPath,
-        file_name: file.name,
-        mime_type: mimeType,
-        chapter_count: safeChapterCount,
-        spoiler_safe: safeChapterCount > 0,
-        indexed_at: new Date().toISOString(),
-        uploaded_by: user.id,
+      const { data: oldPath, error: replaceError } = await db.rpc("replace_book_manuscript", {
+        p_book_id: bookId,
+        p_storage_path: newPath,
+        p_file_name: file.name,
+        p_mime_type: mimeType,
+        p_chapter_count: chapterCount,
+        p_spoiler_safe: chapterCount > 0,
+        p_chapters: chapters,
       });
-      if (sourceError) throw sourceError;
+      if (replaceError) throw replaceError;
 
-      if (oldSource?.storage_path) {
-        await db.storage.from("book-manuscripts").remove([oldSource.storage_path]);
+      if (oldPath && oldPath !== newPath) {
+        await db.storage.from("book-manuscripts").remove([oldPath]);
       }
       setSourceInfo({
         file_name: file.name,
-        chapter_count: safeChapterCount,
+        chapter_count: chapterCount,
         indexed_at: new Date().toISOString(),
-        spoiler_safe: safeChapterCount > 0,
+        spoiler_safe: chapterCount > 0,
       });
-      setNotice(safeChapterCount > 0
-        ? `Manuscript indexed: ${chapters.length} text sections across ${safeChapterCount} chapters. Reader chats will only receive chapters up to the reader's selected progress.`
-        : "Manuscript text was saved for author mode, but no chapter headings were detected. Reader chat stays locked until a chapter-structured manuscript is uploaded.");
+      setNotice(chapterCount > 0
+        ? `Manuscript indexed: ${chapters.length} text sections across ${chapterCount} chapters. Reader chats will only receive chapters up to the reader's selected progress.`
+        : `Manuscript saved for author mode. Reader chat stays locked: ${problem}`);
       setFile(null);
     } catch (caught) {
-      if (newPath) await db.storage.from("book-manuscripts").remove([newPath]);
-      setError(caught instanceof Error ? caught.message : "The manuscript could not be indexed.");
+      if (newPath) {
+        // If the reply was lost after the database saved, the new file is in use: keep it.
+        const { data: current, error: checkError } = await db.from("book_ai_sources").select("storage_path").eq("book_id", bookId).maybeSingle();
+        if (!checkError && current?.storage_path !== newPath) await db.storage.from("book-manuscripts").remove([newPath]);
+      }
+      setError((caught as { message?: string })?.message || "The manuscript could not be indexed.");
     } finally {
       setBusy(false);
     }
@@ -176,6 +179,15 @@ export function AuthorAISettings() {
           <p className="mt-2 text-sm text-ivory">GPT-6 Luna · cost-conscious default</p>
           <p className="mt-2 text-[11px] leading-relaxed text-steel">The key is sent once to the protected function and stored in Supabase Vault. It is never written to the public website or shown again after saving. API usage is billed by OpenAI separately from a ChatGPT subscription.</p>
         </div>
+        {limits && <form onSubmit={saveLimits} className="mt-6 rounded-xl border border-ivory/10 bg-secondary/70 p-4">
+          <p className="font-tech text-[9px] uppercase tracking-widest text-steel">Daily reader message limits</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs text-ivory">Per reader<input type="number" required min={0} max={1000} step={1} value={limits.reader_daily} onChange={e => setLimits({ ...limits, reader_daily: e.target.value })} className="console-input mt-2" /></label>
+            <label className="block text-xs text-ivory">All readers together<input type="number" required min={0} max={100000} step={1} value={limits.site_daily} onChange={e => setLimits({ ...limits, site_daily: e.target.value })} className="console-input mt-2" /></label>
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-steel">Each reply is billed to your API key. Set 0 to pause reader chat. Your own messages are not counted. Limits reset at midnight UTC.</p>
+          <button disabled={busy} className="mt-3 rounded-full border border-flame px-4 py-2 text-xs text-ivory disabled:opacity-40">Save limits</button>
+        </form>}
         <button type="button" onClick={() => void refreshStatus()} className="mt-4 text-[10px] text-flame hover:text-ivory">Refresh connection status</button>
       </section>
 

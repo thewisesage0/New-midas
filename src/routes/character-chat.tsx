@@ -4,11 +4,12 @@ import { ArrowLeft, BookOpen, Send, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
+import { functionError } from "@/lib/function-error";
 
 type ChatLine = { id: string; role: "user" | "assistant"; content: string; createdAt: string };
 type CharacterMeta = {
   id: string; name: string; slug: string; role_label: string; greeting: string;
-  book: { id: string; title: string }; chapterCount: number; spoilerSafe: boolean; aiConfigured: boolean; isAuthor: boolean;
+  book: { id: string; title: string }; chapterCount: number; hasEpilogue?: boolean; spoilerSafe: boolean; aiConfigured: boolean; isAuthor: boolean;
 };
 
 function CharacterChat() {
@@ -32,7 +33,9 @@ function CharacterChat() {
         body: { action: "metadata", characterSlug: slug },
       });
       if (!alive) return;
-      if (invokeError || data?.error) setError(data?.error || "Could not load this character.");
+      const failure = await functionError(data, invokeError, "Could not load this character.");
+      if (!alive) return;
+      if (failure) setError(failure);
       else {
         const info = data as CharacterMeta;
         setMeta(info);
@@ -76,7 +79,8 @@ function CharacterChat() {
     const { data, error: invokeError } = await supabase.functions.invoke("yakira-ai", {
       body: { action: "chat", characterId: meta.id, chapterNumber: isAuthor ? null : Number(chapter), message: text, history: previous },
     });
-    if (invokeError || data?.error) setError(data?.error || "The character could not reply. Try again.");
+    const failure = await functionError(data, invokeError, "The character could not reply. Try again.");
+    if (failure) setError(failure);
     else setMessages(current => [...current, { id: crypto.randomUUID(), role: "assistant", content: String(data.reply || ""), createdAt: new Date().toISOString() }]);
     setSending(false);
   }
@@ -116,7 +120,7 @@ function CharacterChat() {
             <form onSubmit={startReaderChat} className="mt-8 rounded-2xl border border-flame/20 bg-card p-5">
               <label className="block font-tech text-[9px] uppercase tracking-widest text-steel">Latest chapter completed</label>
               <input type="number" min={1} max={meta.chapterCount} required value={chapter} onChange={e => setChapter(e.target.value)} className="mt-3 w-full rounded-xl border border-ivory/10 bg-muted px-4 py-4 text-lg text-ivory outline-none focus:border-flame/50" />
-              <p className="mt-2 text-[10px] text-steel">{meta.chapterCount} indexed chapters / sections</p>
+              <p className="mt-2 text-[10px] text-steel">{meta.chapterCount} indexed chapters / sections{meta.hasEpilogue ? ` · choose ${meta.chapterCount} only if you have read the epilogue` : ""}</p>
               {error && <p role="alert" className="mt-3 text-xs text-red-300">{error}</p>}
               <button className="mt-5 w-full rounded-full border border-flame bg-flame/15 px-6 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory">Enter conversation →</button>
             </form>
