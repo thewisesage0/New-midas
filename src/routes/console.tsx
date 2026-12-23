@@ -65,6 +65,19 @@ function AuthorConsole() {
     event.preventDefault();
     if (!user) return;
     setBusy(true); setError(""); setNotice("");
+    const rawPrice = bookForm.price.trim();
+    const priceValue = rawPrice === "" ? null : Number(rawPrice);
+    if (rawPrice !== "" && (!Number.isFinite(priceValue) || priceValue === null || priceValue <= 0)) {
+      setError("Enter a valid price greater than zero, or clear the price while the book is not for sale.");
+      setBusy(false);
+      return;
+    }
+    if (bookForm.is_for_sale && priceValue === null) {
+      setError("Add a price before marking this book as for sale.");
+      setBusy(false);
+      return;
+    }
+    const priceMinor = priceValue === null ? null : Math.round(priceValue * 100);
     const payload = {
       title: bookForm.title.trim(), slug: bookForm.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
       subtitle: bookForm.subtitle.trim() || null, genre: bookForm.genre.trim() || "Romance",
@@ -72,7 +85,7 @@ function AuthorConsole() {
       tags: bookForm.tags.split(",").map(tag => tag.trim()).filter(Boolean),
       cover_path: bookForm.cover_path.trim() || null, external_reading_url: bookForm.external_reading_url.trim() || null,
       publication_status: bookForm.publication_status, is_for_sale: bookForm.is_for_sale,
-      price_minor: bookForm.price ? Math.round(Number(bookForm.price) * 100) : null,
+      price_minor: priceMinor,
       currency: bookForm.currency, is_published: bookForm.is_published, is_featured: bookForm.is_featured,
       author_id: user.id, author_name: profile?.display_name || "Yakira Springs",
     };
@@ -167,8 +180,6 @@ function AuthorConsole() {
               <Field label="URL slug"><input required value={bookForm.slug} onChange={e => setBookForm(v => ({...v,slug:e.target.value}))} placeholder="my-book-title" className="console-input" /></Field>
               <Field label="Subtitle"><input value={bookForm.subtitle} onChange={e => setBookForm(v => ({...v,subtitle:e.target.value}))} className="console-input" /></Field>
               <Field label="Genre"><input value={bookForm.genre} onChange={e => setBookForm(v => ({...v,genre:e.target.value}))} className="console-input" /></Field>
-              <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option><option value="GBP">GBP</option></select></Field>
-              <Field label="Price"><input type="number" min="0" step="0.01" value={bookForm.price} onChange={e => setBookForm(v => ({...v,price:e.target.value}))} placeholder="0.00" className="console-input" /></Field>
               <Field label="Cover image URL or storage path"><input value={bookForm.cover_path} onChange={e => setBookForm(v => ({...v,cover_path:e.target.value}))} className="console-input" /></Field>
               <Field label="External reading link"><input type="url" value={bookForm.external_reading_url} onChange={e => setBookForm(v => ({...v,external_reading_url:e.target.value}))} className="console-input" /></Field>
               <Field label="Publication status"><select value={bookForm.publication_status} onChange={e => setBookForm(v => ({...v,publication_status:e.target.value}))} className="console-input"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></Field>
@@ -176,7 +187,19 @@ function AuthorConsole() {
               <div className="md:col-span-2"><Field label="Short blurb"><textarea rows={2} value={bookForm.short_blurb} onChange={e => setBookForm(v => ({...v,short_blurb:e.target.value}))} className="console-input" /></Field></div>
               <div className="md:col-span-2"><Field label="Full description"><textarea rows={5} value={bookForm.description} onChange={e => setBookForm(v => ({...v,description:e.target.value}))} className="console-input" /></Field></div>
             </div>
-            <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_for_sale",label:"For sale"},{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-blue-500" />{item.label}</label>)}</div>
+            <div className="md:col-span-2 rounded-xl border border-flame/25 bg-flame/[0.04] p-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div><p className="font-tech text-[9px] uppercase tracking-widest text-flame">Pricing & availability</p><p className="mt-2 max-w-xl text-xs leading-relaxed text-steel">Set the price whenever you are ready. Leave it blank while the price is undecided. This saves the book's pricing preference; online checkout will be activated after the author's payment account is connected.</p></div>
+                  <label className="inline-flex shrink-0 items-center gap-2 text-xs text-ivory/80"><input type="checkbox" checked={bookForm.is_for_sale} onChange={e => setBookForm(v => ({...v,is_for_sale:e.target.checked}))} className="accent-blue-500" /> For sale</label>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label="Currency"><select value={bookForm.currency} onChange={e => setBookForm(v => ({...v,currency:e.target.value}))} className="console-input"><option value="NGN">NGN · Naira</option><option value="USD">USD</option><option value="GBP">GBP</option></select></Field>
+                  <Field label={`Price (${bookForm.currency})`}><input type="number" min="0" step="0.01" value={bookForm.price} onChange={e => setBookForm(v => ({...v,price:e.target.value}))} placeholder="Leave blank until decided" className="console-input" /></Field>
+                </div>
+                {bookForm.is_for_sale && !bookForm.price.trim() && <p className="mt-3 text-xs text-amber-200">Enter a price before saving this book as for sale.</p>}
+                <p className="mt-3 text-[10px] text-steel">No Paystack account is needed to save these settings. No payment can be collected until checkout is connected.</p>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-blue-500" />{item.label}</label>)}</div>
             <div className="mt-6 rounded-xl border border-dashed border-flame/30 bg-flame/[0.04] p-4"><p className="font-tech text-[9px] uppercase tracking-widest text-flame">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ivory"><Upload size={16} className="text-flame" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[10px] text-steel">Private author-only storage. Maximum 40 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[10px] text-steel">Stored: {currentBook.manuscript_path}</p>}</div>
             <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
           </form>
