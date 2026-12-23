@@ -275,6 +275,11 @@
 .ys-book-cover img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; backface-visibility:hidden; }
 .ys-cover-back { position:absolute; z-index:1; inset:0; display:grid; place-items:center; padding:12%; transform:rotateY(180deg) translateZ(1px); backface-visibility:hidden; background:linear-gradient(145deg,#fff,#E6EFFF); color:var(--ys-blue); font-family:"Instrument Serif",Georgia,serif; font-size:22px; font-style:italic; text-align:center; }
 .ys-book.is-open .ys-book-cover { transform:rotateY(-154deg) translateZ(12px); }
+/* overflow:hidden flattens the cover's 3D, so swap the art for the inside face halfway through the turn. */
+.ys-book-cover img, .ys-book-cover [role="img"], .ys-cover-back { transition:visibility 0s .28s; }
+.ys-cover-back { visibility:hidden; }
+.ys-book.is-open .ys-book-cover img, .ys-book.is-open .ys-book-cover [role="img"] { visibility:hidden; }
+.ys-book.is-open .ys-cover-back { visibility:visible; z-index:4; transform:scaleX(-1); backface-visibility:visible; }
 .ys-book.is-open .ys-book-open-control { pointer-events:none; }
 .ys-book-open-control { position:absolute; z-index:5; top:0; right:0; bottom:0; left:19px; padding:0; border:0; border-radius:0 8px 8px 0; background:transparent; cursor:pointer; }
 .ys-book-open-control:focus-visible { outline:3px solid var(--ys-blue); outline-offset:4px; }

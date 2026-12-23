@@ -1,9 +1,11 @@
 import portrait from "@/assets/author-portrait.jpg";
 import { SectionHeading } from "@/components/SectionHeading";
 import { EmberField } from "@/components/EmberField";
-import { ABOUT_STATS, ABOUT_PILLARS, BRAND } from "@/data/site";
+import { ABOUT_PILLARS, BRAND } from "@/data/site";
+import { useBooks } from "@/lib/books";
 
 export function AboutPage() {
+  const { data: books } = useBooks();
   return (
     <section className="relative pt-40 pb-32 px-6 overflow-hidden">
       <EmberField count={25} />
@@ -40,14 +42,14 @@ export function AboutPage() {
             </p>
           </div>
 
-          <div className="mt-12 flex justify-center border-t border-border pt-8">
-            {ABOUT_STATS.map((s) => (
-              <div key={s.label}>
-                <p className="font-display text-4xl text-flame text-glow-flame">{s.value}</p>
-                <p className="mt-2 font-tech text-[10px] uppercase tracking-[0.3em] text-steel">{s.label}</p>
+          {books && books.length > 0 && (
+            <div className="mt-12 flex justify-center border-t border-border pt-8 text-center">
+              <div>
+                <p className="font-display text-4xl text-flame text-glow-flame">{books.length}</p>
+                <p className="mt-2 font-tech text-[10px] uppercase tracking-[0.3em] text-steel">Published {books.length === 1 ? "novel" : "novels"}</p>
               </div>
-            ))}
-          </div>
+            </div>
+          )}
 
           <div className="mt-12 flex flex-wrap gap-3">
             <a href={BRAND.goodnovel} target="_blank" rel="noreferrer" className="rounded-full border border-flame/40 bg-flame/10 px-5 py-3 font-tech text-[9px] uppercase tracking-widest text-ivory hover:bg-flame/20">Read on GoodNovel ↗</a>

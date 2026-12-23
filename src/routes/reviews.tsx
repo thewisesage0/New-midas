@@ -29,7 +29,6 @@ export function ReviewsPage() {
           <div className="flex animate-marquee gap-6 whitespace-nowrap mb-16">
             {[...reviews, ...reviews].map((r, i) => (
               <div key={i} className="inline-flex items-center gap-4 glass-dark rounded-full border border-flame/15 px-8 py-4 shrink-0">
-                <span className="text-flame">★★★★★</span>
                 <span className="font-luxury italic text-ivory/80 text-sm">"{r.text.slice(0, 60)}..."</span>
                 <span className="font-tech text-[10px] text-flame uppercase tracking-widest">— {r.ref}</span>
               </div>
@@ -41,9 +40,7 @@ export function ReviewsPage() {
               <article key={i} className="group relative glass-dark p-8 rounded-xl border border-flame/15 hover:border-flame/50 hover:-translate-y-2 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4" style={{ animationDelay: `${i * 80}ms` }}>
                 <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-flame to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="flex justify-between items-start">
-                  <div className="flex gap-1 text-flame text-glow-flame">
-                    {Array.from({ length: r.rating }).map((_, idx) => (<span key={idx} className="inline-block animate-in zoom-in-50" style={{ animationDelay: `${idx * 100}ms` }}>★</span>))}
-                  </div>
+                  <span className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">Editorial</span>
                   <span className="font-tech text-[10px] text-steel">N° {String(i + 1).padStart(2, "0")}</span>
                 </div>
                 <p className="mt-6 font-luxury italic text-lg text-ivory leading-relaxed">"{r.text}"</p>

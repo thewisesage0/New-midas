@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bot, MessageCircle } from "lucide-react";
-import { books, type Book } from "@/data/site";
+import { coverUrl } from "@/lib/books";
+import { BookCover } from "@/components/BookCover";
 import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
 import { AuthWall } from "@/components/AuthWall";
@@ -39,7 +40,7 @@ function CharactersLibrary() {
             book: linked?.title || fallback?.book || "Yakira Springs story",
             role: row.role_label || fallback?.role || "Story character",
             description: row.description || fallback?.description || "",
-            cover: linked?.cover_path || undefined,
+            cover: coverUrl(linked?.cover_path) || undefined,
           };
         });
         setCharacters(mapped);
@@ -55,8 +56,8 @@ function CharactersLibrary() {
       <section className="relative pt-40 pb-16 px-6 overflow-hidden border-b border-flame/10">
         <EmberField count={18} />
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading eyebrow="// Character archive" title="Meet the people inside the stories." subtitle="Step into the world of Cole Martinez and Alan Thompson. Talk with them about the story without crossing your chapter progress." />
-          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-flame/20 bg-flame/5 px-4 py-2 font-tech text-[8px] uppercase tracking-[0.2em] text-flame"><Bot size={13} /> Two character conversations</div>
+          <SectionHeading eyebrow="// Character archive" title="Meet the people inside the stories." subtitle="Step into the stories. Talk with the characters without crossing your chapter progress." />
+          <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-flame/20 bg-flame/5 px-4 py-2 font-tech text-[8px] uppercase tracking-[0.2em] text-flame"><Bot size={13} /> {characters.length} character {characters.length === 1 ? "conversation" : "conversations"}</div>
         </div>
       </section>
 
@@ -65,12 +66,10 @@ function CharactersLibrary() {
           {loading && <p className="mb-5 text-center font-tech text-[9px] uppercase tracking-widest text-steel">Loading the character archive…</p>}
           <div className="grid gap-7 md:grid-cols-2">
             {characters.map((character, index) => {
-              const book = books.find((item: Book) => item.title === character.book);
-              const cover = character.cover || book?.cover;
               return (
                 <article key={character.slug} className="group glass-dark overflow-hidden rounded-xl border border-flame/15 hover:border-flame/45 transition-all">
                   <div className="relative h-64 overflow-hidden">
-                    {cover && <img src={cover} alt={character.book} loading="lazy" decoding="async" className="h-full w-full object-cover object-center opacity-55 transition-transform duration-700 group-hover:scale-105" />}
+                    {character.cover && <BookCover src={character.cover} title={character.book} className="object-center opacity-55 transition-transform duration-700 group-hover:scale-105" />}
                     <div className="absolute inset-0 bg-gradient-to-t from-card via-card/25 to-transparent" />
                     <div className="absolute left-6 bottom-5">
                       <p className="font-tech text-[9px] uppercase tracking-[0.3em] text-flame">{character.role}</p>

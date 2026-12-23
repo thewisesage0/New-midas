@@ -1,12 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { EmberField } from "@/components/EmberField";
 import { SectionHeading } from "@/components/SectionHeading";
 import { YakiraHero } from "@/components/YakiraHero";
-import { books, reviews, BRAND } from "@/data/site";
+import { reviews } from "@/data/site";
+import { useBooks } from "@/lib/books";
+import { BookCover } from "@/components/BookCover";
 
 export function HomePage() {
-  const featured = books.filter((b) => b.featured);
+  const { data: books = [], isPending, isError } = useBooks();
+  const featured = useMemo(() => {
+    const picked = books.filter((b) => b.featured);
+    return picked.length ? picked : books;
+  }, [books]);
   const [active, setActive] = useState(0);
   const [isHeroBookOpen, setIsHeroBookOpen] = useState(false);
   useEffect(() => {
@@ -17,6 +23,11 @@ export function HomePage() {
 
   return (
     <>
+      {(isPending || isError) && (
+        <section className="grid min-h-[80vh] place-items-center px-6 pt-32 text-center">
+          <p role={isError ? "alert" : "status"} className="font-luxury italic text-steel">{isError ? "The library could not be loaded. Please refresh the page." : "Opening the library…"}</p>
+        </section>
+      )}
       <YakiraHero books={featured} active={active} onChange={setActive} onOpenChange={setIsHeroBookOpen} />
 
       {/* MARQUEE */}
@@ -40,7 +51,7 @@ export function HomePage() {
       <section className="relative py-32 px-6 overflow-hidden">
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="// Featured Books" title="Three books. Three worlds." subtitle="Meet the stories currently featured by Yakira Springs." />
+            <SectionHeading eyebrow="// Featured Books" title="Stories to fall into." subtitle="Meet the stories currently featured by Yakira Springs." />
             <Link to="/books" className="font-tech text-xs uppercase tracking-widest text-flame hover:text-glow-flame">View All Books →</Link>
           </div>
 
@@ -50,26 +61,25 @@ export function HomePage() {
                 const isActive = i === active;
                 const offset = i - active;
                 return (
-                  <article key={b.title} className="absolute inset-0 transition-all duration-1000 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+                  <article key={b.id} className="absolute inset-0 transition-all duration-1000 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
                     style={{ opacity: isActive ? 1 : 0, transform: `translateX(${offset * 60}px) scale(${isActive ? 1 : 0.95})`, filter: isActive ? "blur(0)" : "blur(8px)", pointerEvents: isActive ? "auto" : "none", zIndex: isActive ? 10 : 1 }}>
                     <div className="glass-dark relative grid md:grid-cols-[1fr_1.4fr] gap-10 p-8 md:p-12 border border-flame/20 rounded-2xl overflow-hidden">
                       <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-flame/30 glow-flame">
-                        <img src={isActive ? b.cover : undefined} alt={b.title} loading={isActive ? "eager" : "lazy"} fetchPriority={isActive ? "high" : "low"} decoding="async" className="h-full w-full object-cover" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
+                        <BookCover src={b.cover} title={b.title} eager={isActive} />
                       </div>
                       <div className="relative flex flex-col justify-center">
                         <p className="font-tech text-[10px] uppercase tracking-[0.4em] text-flame">{b.genre}</p>
                         <h3 className="mt-3 font-display text-4xl md:text-6xl text-ivory tracking-wider leading-[0.9]">{b.title}</h3>
-                        <p className="mt-6 font-luxury italic text-base md:text-lg text-ivory/80 leading-relaxed max-w-xl">"{b.blurb}"</p>
+                        <p className="mt-6 font-luxury italic text-base md:text-lg text-ivory/80 leading-relaxed max-w-xl">{b.blurb}</p>
                         <div className="mt-6 flex flex-wrap gap-2">
-                          {b.tropes.slice(0, 4).map((t) => (<span key={t} className="font-tech text-[9px] uppercase tracking-widest text-ivory/70 border border-flame/20 rounded-full px-3 py-1">{t}</span>))}
+                          {(b.tropes.length ? b.tropes : b.tags).slice(0, 4).map((t) => (<span key={t} className="font-tech text-[9px] uppercase tracking-widest text-ivory/70 border border-flame/20 rounded-full px-3 py-1">{t}</span>))}
                         </div>
                         <div className="mt-8">
                           <p className="font-tech text-[9px] uppercase tracking-[0.4em] text-steel mb-3">Read on</p>
                           <div className="flex flex-wrap gap-2">
-                            {b.platforms.map((p) => (
-                              <a key={p.name} href={p.url} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 rounded-full border border-ivory/15 bg-ivory/5 px-4 py-1.5 font-tech text-[10px] uppercase tracking-widest text-ivory hover:border-flame hover:bg-flame/10 hover:text-flame transition-all">
-                                {p.name} <span className="opacity-50 group-hover:opacity-100">↗</span>
+                            {b.links.map((p) => (
+                              <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 rounded-full border border-ivory/15 bg-ivory/5 px-4 py-1.5 font-tech text-[10px] uppercase tracking-widest text-ivory hover:border-flame hover:bg-flame/10 hover:text-flame transition-all">
+                                {p.platform} <span className="opacity-50 group-hover:opacity-100">↗</span>
                               </a>
                             ))}
                           </div>
@@ -109,7 +119,6 @@ export function HomePage() {
           <div className="mt-16 grid gap-6 md:grid-cols-3">
             {reviews.slice(0, 3).map((r, i) => (
               <div key={i} className="glass-dark p-8 rounded-xl border border-flame/10 hover:border-flame/40 hover:-translate-y-1 transition-all">
-                <div className="flex gap-1 text-flame text-glow-flame">{Array.from({ length: r.rating }).map((_, idx) => (<span key={idx}>★</span>))}</div>
                 <p className="mt-5 font-luxury italic text-ivory/90 leading-relaxed">"{r.text}"</p>
                 <div className="mt-6 pt-6 border-t border-border/50">
                   <p className="font-display tracking-widest text-ivory">{r.name}</p>

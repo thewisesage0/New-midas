@@ -3,11 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
 import { AuthorAISettings } from "@/components/AuthorAISettings";
 import { supabase } from "@/lib/supabase";
+import { useQueryClient } from "@tanstack/react-query";
+import { bookLinks, coverUrl, isWebUrl, type BookLink } from "@/lib/books";
+import { BookCover } from "@/components/BookCover";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
 
 const db = supabase as any;
-type BookRow = { id: string; slug: string; title: string; subtitle: string | null; genre: string; short_blurb: string; description: string; tags: string[]; cover_path: string | null; external_reading_url: string | null; publication_status: string; is_for_sale: boolean; price_minor: number | null; currency: string; is_published: boolean; is_featured: boolean; manuscript_path: string | null };
+type BookRow = { id: string; slug: string; title: string; subtitle: string | null; genre: string; short_blurb: string; description: string; tags: string[]; tropes: string[]; hero_hook: string | null; external_links: unknown; cover_path: string | null; external_reading_url: string | null; publication_status: string; is_for_sale: boolean; price_minor: number | null; currency: string; is_published: boolean; is_featured: boolean; manuscript_path: string | null };
 type CharacterRow = { id: string; book_id: string | null; name: string; slug: string; role_label: string; description: string; persona_prompt: string; greeting: string; avatar_path: string | null; is_active: boolean; sort_order: number };
 
 function AuthorConsole() {
@@ -17,12 +20,13 @@ function AuthorConsole() {
   const [characters, setCharacters] = useState<CharacterRow[]>([]);
   const [selectedBook, setSelectedBook] = useState<string>("");
   const [selectedCharacter, setSelectedCharacter] = useState<string>("");
-  const [bookForm, setBookForm] = useState({ title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", cover_path: "", external_reading_url: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
+  const [bookForm, setBookForm] = useState({ title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", tropes: "", hero_hook: "", cover_path: "", links: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
   const [characterForm, setCharacterForm] = useState({ book_id: "", name: "", slug: "", role_label: "", description: "", persona_prompt: "", greeting: "The story is yours. What would you like to know?", avatar_path: "", is_active: true, sort_order: "0" });
   const [manuscript, setManuscript] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const queryClient = useQueryClient();
 
   const load = useCallback(async () => {
     const [{ data: bookRows, error: bookError }, { data: characterRows, error: characterError }] = await Promise.all([
@@ -43,11 +47,11 @@ function AuthorConsole() {
     setSelectedBook(book?.id ?? "");
     setBookForm(book ? {
       title: book.title, slug: book.slug, subtitle: book.subtitle ?? "", genre: book.genre, short_blurb: book.short_blurb,
-      description: book.description, tags: (book.tags ?? []).join(", "), cover_path: book.cover_path ?? "",
-      external_reading_url: book.external_reading_url ?? "", publication_status: book.publication_status,
+      description: book.description, tags: (book.tags ?? []).join(", "), tropes: (book.tropes ?? []).join(", "), hero_hook: book.hero_hook ?? "", cover_path: book.cover_path ?? "",
+      links: bookLinks(book).map(link => `${link.platform} | ${link.url}${link.kind === "reading" ? "" : ` | ${link.kind}`}`).join("\n"), publication_status: book.publication_status,
       is_for_sale: book.is_for_sale, price: book.price_minor == null ? "" : String(book.price_minor / 100),
       currency: book.currency || "NGN", is_published: book.is_published, is_featured: book.is_featured,
-    } : { title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", cover_path: "", external_reading_url: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
+    } : { title: "", slug: "", subtitle: "", genre: "Romance", short_blurb: "", description: "", tags: "", tropes: "", hero_hook: "", cover_path: "", links: "", publication_status: "ongoing", is_for_sale: false, price: "", currency: "NGN", is_published: false, is_featured: false });
     setManuscript(null); setNotice(""); setError("");
   }
 
@@ -77,13 +81,25 @@ function AuthorConsole() {
       setBusy(false);
       return;
     }
+    const links: BookLink[] = [];
+    for (const line of bookForm.links.split("\n").map(item => item.trim()).filter(Boolean)) {
+      const [platform, url, kind] = line.split("|").map(item => item.trim());
+      if (!platform || !url || !isWebUrl(url)) {
+        setError(`Write each link as "Platform | https://…". Check: ${line}`);
+        setBusy(false);
+        return;
+      }
+      links.push({ platform, url, kind: kind || "reading" });
+    }
     const priceMinor = priceValue === null ? null : Math.round(priceValue * 100);
     const payload = {
       title: bookForm.title.trim(), slug: bookForm.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
       subtitle: bookForm.subtitle.trim() || null, genre: bookForm.genre.trim() || "Romance",
       short_blurb: bookForm.short_blurb.trim(), description: bookForm.description.trim(),
       tags: bookForm.tags.split(",").map(tag => tag.trim()).filter(Boolean),
-      cover_path: bookForm.cover_path.trim() || null, external_reading_url: bookForm.external_reading_url.trim() || null,
+      cover_path: bookForm.cover_path.trim() || null,
+      tropes: bookForm.tropes.split(",").map(item => item.trim()).filter(Boolean), hero_hook: bookForm.hero_hook.trim() || null,
+      external_links: links, external_reading_url: links.find(link => link.kind === "reading")?.url ?? null,
       publication_status: bookForm.publication_status, is_for_sale: bookForm.is_for_sale,
       price_minor: priceMinor,
       currency: bookForm.currency, is_published: bookForm.is_published, is_featured: bookForm.is_featured,
@@ -104,6 +120,7 @@ function AuthorConsole() {
       if (pathError) { setError("Manuscript uploaded but its path could not be saved: " + pathError.message); setBusy(false); return; }
     }
     setNotice("Book saved.");
+    void queryClient.invalidateQueries({ queryKey: ["books"] });
     await load();
     setSelectedBook(bookId);
     setBusy(false);
@@ -126,6 +143,20 @@ function AuthorConsole() {
       : await db.from("ai_characters").insert(payload);
     if (result.error) setError(result.error.message);
     else { setNotice("Character saved."); await load(); }
+    setBusy(false);
+  }
+
+  async function uploadCover(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) { setError("Choose a JPG, PNG, WebP or AVIF image."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("The cover must be 8 MB or smaller."); return; }
+    setBusy(true); setError(""); setNotice("");
+    const path = `${user.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+    const { error: uploadError } = await db.storage.from("book-covers").upload(path, file, { contentType: file.type });
+    if (uploadError) setError("The cover did not upload: " + uploadError.message);
+    else { setBookForm(v => ({ ...v, cover_path: path })); setNotice("Cover uploaded. Save the book to publish it."); }
     setBusy(false);
   }
 
@@ -180,8 +211,16 @@ function AuthorConsole() {
               <Field label="URL slug"><input required value={bookForm.slug} onChange={e => setBookForm(v => ({...v,slug:e.target.value}))} placeholder="my-book-title" className="console-input" /></Field>
               <Field label="Subtitle"><input value={bookForm.subtitle} onChange={e => setBookForm(v => ({...v,subtitle:e.target.value}))} className="console-input" /></Field>
               <Field label="Genre"><input value={bookForm.genre} onChange={e => setBookForm(v => ({...v,genre:e.target.value}))} className="console-input" /></Field>
-              <Field label="Cover image URL or storage path"><input value={bookForm.cover_path} onChange={e => setBookForm(v => ({...v,cover_path:e.target.value}))} className="console-input" /></Field>
-              <Field label="External reading link"><input type="url" value={bookForm.external_reading_url} onChange={e => setBookForm(v => ({...v,external_reading_url:e.target.value}))} className="console-input" /></Field>
+              <div className="flex gap-4 md:col-span-2">
+                <div className="h-36 w-24 shrink-0 overflow-hidden rounded-lg border border-ivory/10"><BookCover src={coverUrl(bookForm.cover_path)} title={bookForm.title || "No cover yet"} eager /></div>
+                <div className="min-w-0 flex-1 space-y-3">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-flame/40 bg-flame/10 px-4 py-2 text-xs text-ivory"><Upload size={14} /> {bookForm.cover_path ? "Replace cover" : "Upload cover"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={uploadCover} disabled={busy} className="sr-only" /></label>
+                  <Field label="Cover image URL or storage path"><input value={bookForm.cover_path} onChange={e => setBookForm(v => ({...v,cover_path:e.target.value}))} className="console-input" /></Field>
+                </div>
+              </div>
+              <div className="md:col-span-2"><Field label="Reading links (one per line: Platform | https://…)"><textarea rows={4} value={bookForm.links} onChange={e => setBookForm(v => ({...v,links:e.target.value}))} placeholder="GoodNovel | https://www.goodnovel.com/book/…" className="console-input" /></Field></div>
+              <Field label="Tropes (comma-separated)"><input value={bookForm.tropes} onChange={e => setBookForm(v => ({...v,tropes:e.target.value}))} className="console-input" /></Field>
+              <Field label="Story hook (inside the opening book)"><input value={bookForm.hero_hook} onChange={e => setBookForm(v => ({...v,hero_hook:e.target.value}))} className="console-input" /></Field>
               <Field label="Publication status"><select value={bookForm.publication_status} onChange={e => setBookForm(v => ({...v,publication_status:e.target.value}))} className="console-input"><option value="ongoing">Ongoing</option><option value="completed">Completed</option><option value="hiatus">Hiatus</option></select></Field>
               <Field label="Tags (comma-separated)"><input value={bookForm.tags} onChange={e => setBookForm(v => ({...v,tags:e.target.value}))} className="console-input" /></Field>
               <div className="md:col-span-2"><Field label="Short blurb"><textarea rows={2} value={bookForm.short_blurb} onChange={e => setBookForm(v => ({...v,short_blurb:e.target.value}))} className="console-input" /></Field></div>
@@ -200,7 +239,7 @@ function AuthorConsole() {
                 <p className="mt-3 text-[10px] text-steel">No Paystack account is needed to save these settings. No payment can be collected until checkout is connected.</p>
               </div>
               <div className="mt-5 flex flex-wrap gap-4">{[{key:"is_published",label:"Published"},{key:"is_featured",label:"Featured"}].map(item => <label key={item.key} className="flex items-center gap-2 text-xs text-ivory/75"><input type="checkbox" checked={bookForm[item.key as keyof typeof bookForm] as boolean} onChange={e => setBookForm(v => ({...v,[item.key]:e.target.checked}))} className="accent-blue-500" />{item.label}</label>)}</div>
-            <div className="mt-6 rounded-xl border border-dashed border-flame/30 bg-flame/[0.04] p-4"><p className="font-tech text-[9px] uppercase tracking-widest text-flame">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ivory"><Upload size={16} className="text-flame" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[10px] text-steel">Private author-only storage. Maximum 40 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[10px] text-steel">Stored: {currentBook.manuscript_path}</p>}</div>
+            <div className="mt-6 rounded-xl border border-dashed border-flame/30 bg-flame/[0.04] p-4"><p className="font-tech text-[9px] uppercase tracking-widest text-flame">PDF / ePub manuscript</p><label className="mt-3 flex cursor-pointer items-center gap-3 text-sm text-ivory"><Upload size={16} className="text-flame" /><span>{manuscript?.name || (currentBook?.manuscript_path ? "Replace attached manuscript" : "Choose a PDF or ePub file")}</span><input type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" onChange={uploadManuscript} className="sr-only" /></label><p className="mt-2 text-[10px] text-steel">Private author-only storage. Maximum 20 MB per file.</p>{currentBook?.manuscript_path && <p className="mt-2 break-all text-[10px] text-steel">Stored: {currentBook.manuscript_path}</p>}</div>
             <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-full border border-flame bg-flame/15 px-7 py-3.5 font-tech text-[9px] uppercase tracking-widest text-ivory disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save book"}</button>
           </form>
         </div>}

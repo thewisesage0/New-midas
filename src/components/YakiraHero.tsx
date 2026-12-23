@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, MessageCircle } from "lucide-react";
-import type { Book } from "@/data/site";
+import type { Book } from "@/lib/books";
+import { BookCover } from "@/components/BookCover";
 
 type YakiraHeroProps = {
   books: Book[];
@@ -22,7 +23,8 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
   const book = books[currentIndex];
   const previous = books.length ? books[(currentIndex + books.length - 1) % books.length] : undefined;
   const next = books.length ? books[(currentIndex + 1) % books.length] : undefined;
-  const platform = book?.platforms[0];
+  const platform = book?.links[0];
+  const hasBook = Boolean(book);
 
   useEffect(() => {
     const pointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -41,7 +43,7 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
   useEffect(() => {
     setBookOpen(false);
     onOpenChange(false);
-  }, [book?.title, onOpenChange]);
+  }, [book?.id, onOpenChange]);
 
   useEffect(() => {
     const art = artRef.current;
@@ -75,7 +77,8 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
       art.removeEventListener("pointermove", onMove);
       art.removeEventListener("pointerleave", onLeave);
     };
-  }, []);
+    // Books arrive after the first render, so attach once the artwork exists.
+  }, [hasBook]);
 
   if (!book || !previous || !next) return null;
 
@@ -135,7 +138,7 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
         <div className="ys-glass-panel ys-panel-three" data-depth="0.3" aria-hidden="true" />
 
         <div className="ys-reading-card" data-depth="0.35" aria-label={"Coming up next: " + next.title}>
-          <img src={next.cover} alt="" />
+          <BookCover src={next.cover} title={next.title} alt="" />
           <div className="ys-reading-caption">UP NEXT · {next.title}</div>
         </div>
 
@@ -148,13 +151,13 @@ export function YakiraHero({ books, active, onChange, onOpenChange }: YakiraHero
               <span className="ys-first-page-kicker">THE RELATIONSHIP</span>
               <p className="ys-first-page-line">{book.heroHook || "Two lives collide, and neither leaves unchanged."}</p>
               {platform ? (
-                <a className="ys-chapter-link" href={platform.url} target="_blank" rel="noreferrer">Read on {platform.name} <span aria-hidden="true">↗</span></a>
+                <a className="ys-chapter-link" href={platform.url} target="_blank" rel="noreferrer">Read on {platform.platform} <span aria-hidden="true">↗</span></a>
               ) : (
                 <Link className="ys-chapter-link" to="/books">Explore the book <span aria-hidden="true">↗</span></Link>
               )}
             </div>
             <div className="ys-book-cover">
-              <img src={book.cover} alt={"Cover of " + book.title} />
+              <BookCover src={book.cover} title={book.title} alt={"Cover of " + book.title} eager />
               <div className="ys-cover-back" aria-hidden="true">A story worth<br />returning to.</div>
             </div>
             <button
