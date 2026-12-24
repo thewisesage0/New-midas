@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Send, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BookOpen, Camera, Send, ShieldCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
@@ -25,6 +25,7 @@ function CharacterChat() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const captureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -97,6 +98,21 @@ function CharacterChat() {
     if (meta && isAuthor) setMessages([{ id: "greeting", role: "assistant", content: meta.greeting || "I'm here. What would you like to talk about?", createdAt: new Date().toISOString() }]);
   }
 
+  async function downloadChatImage() {
+    if (!meta || !captureRef.current) return;
+    setError("");
+    try {
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(captureRef.current, { cacheBust: true, pixelRatio: 2, backgroundColor: "#F5F8FF" });
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `yakira-springs-chat-${meta.slug}.png`;
+      link.click();
+    } catch {
+      setError("Could not create the chat image. Please try again.");
+    }
+  }
+
   return (
     <section className="min-h-[88vh] px-3 sm:px-5 pt-32 pb-16">
       <div className="mx-auto max-w-5xl">
@@ -106,7 +122,10 @@ function CharacterChat() {
             <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">Yakira Springs · Character AI</p>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
               <div><h1 className="font-display text-3xl sm:text-4xl text-ink">{meta?.name || "Character chat"}</h1><p className="mt-1 text-xs text-subtle">{meta?.role_label}</p>{meta?.book && <p className="mt-3 flex items-center gap-2 text-[11px] text-ink/55"><BookOpen size={13} /> {meta.book.title}</p>}</div>
-              {started && <button onClick={newChat} className="rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/70">New chat</button>}
+              {started && <div className="flex flex-wrap gap-2">
+                <button onClick={() => void downloadChatImage()} disabled={sending} className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/70 disabled:opacity-40"><Camera size={13} /> Share chat</button>
+                <button onClick={newChat} className="rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/70">New chat</button>
+              </div>}
             </div>
           </header>
 
@@ -128,7 +147,8 @@ function CharacterChat() {
 
           {!loading && meta?.aiConfigured && (meta.chapterCount > 0 || isAuthor) && started && <div className="flex min-h-[58vh] flex-col">
             <div className="border-b border-ink/10 px-4 py-3 text-center"><span className="inline-flex items-center gap-2 font-tech text-[11px] uppercase tracking-widest text-emerald-700"><ShieldCheck size={12} /> {isAuthor ? "Author mode · Full story access" : `Spoiler guard · Up to chapter ${chapter}`}</span></div>
-            <div className="flex-1 space-y-4 px-3 sm:px-6 py-6">
+            <div ref={captureRef} className="flex-1 space-y-4 bg-[#F5F8FF] px-3 sm:px-6 py-6">
+              <p className="text-center text-[11px] text-subtle">{meta.name} · {meta.book.title} · Yakira Springs<br />{isAuthor ? "May contain spoilers" : `May contain spoilers up to chapter ${chapter}`}</p>
               {messages.map(item => <div key={item.id} className={`flex ${item.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3.5 ${item.role === "user" ? "rounded-br-sm border border-brand bg-brand text-white" : "rounded-bl-sm border border-ink/10 bg-card text-foreground/90"}`}>
                   {item.role === "assistant" && <p className="mb-2 font-tech text-[11px] uppercase tracking-widest text-brand">{meta.name}</p>}
