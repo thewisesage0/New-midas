@@ -95,7 +95,9 @@ async function webhook(admin: any, req: Request) {
 function returnAddress(req: Request) {
   const site = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
   const origin = req.headers.get("origin") ?? "";
+  // Yakira's live addresses and previews of her branches; anything else returns to SITE_URL.
   const allowed = origin === site || origin === "http://localhost:5173"
+    || origin === "https://yakirasprings.com" || origin === "https://yakira-springs-site.vercel.app"
     || /^https:\/\/new-midas-uucy[a-z0-9-]*-ascendify-s-projects\.vercel\.app$/.test(origin);
   const base = origin && allowed ? origin : site;
   return base ? `${base}/purchases` : null;
