@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { referenceContext, unlockedReferences } from "./references.ts";
+import { CHAT_STYLE, cleanHistory, parseReply, readTurn, REPLY_FORMAT, turnText } from "./chat-format.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,7 +8,6 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const MODEL = "gpt-6-luna";
-const MAX_HISTORY = 10;
 const MAX_CONTEXT_CHARS = 44000;
 
 function respond(body: unknown, status = 200) {
@@ -15,14 +15,6 @@ function respond(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
-}
-
-function cleanHistory(value: unknown) {
-  if (!Array.isArray(value)) return [];
-  return value.slice(-MAX_HISTORY)
-    .filter((item: any) => item && (item.role === "user" || item.role === "assistant") &&
-      typeof item.content === "string" && item.content.trim().length > 0)
-    .map((item: any) => ({ role: item.role, content: item.content.trim().slice(0, 2400) }));
 }
 
 const STOPWORDS = new Set([
@@ -204,10 +196,11 @@ Deno.serve(async (request: Request) => {
     if (action === "chat") {
       const characterId = String(body.characterId || "");
       const chapterNumber = Number(body.chapterNumber);
-      const message = typeof body.message === "string" ? body.message.trim() : "";
-      if (!characterId || !message || message.length > 2000) {
+      const turn = readTurn(body);
+      if (!characterId || !turn) {
         return respond({ error: "Choose a character and enter a message (up to 2,000 characters)." }, 400);
       }
+      const message = turn.map((item) => item.text).join("\n");
       if (!isAuthor && (!Number.isInteger(chapterNumber) || chapterNumber < 1)) {
         return respond({ error: "Tell the character which chapter you have reached before starting." }, 400);
       }
@@ -277,13 +270,14 @@ Deno.serve(async (request: Request) => {
         "Check the reference files for facts about yourself before answering. They never lift the spoiler limit above.",
         "Do not invent canon facts, chapter events, quotes, relationships, or character history. When the indexed text does not establish an answer, say you are not certain.",
         "Keep replies conversational and focused. Do not produce long chapter summaries unless the user asks.",
+        CHAT_STYLE,
         `Book: ${book.title}`,
         `Book description: ${book.short_blurb || book.description || ""}`,
         references ? `Character reference files:\n\n${references}` : "",
         `Indexed story text:\n\n${bookContext}`,
       ].join("\n\n");
 
-      const input = [...cleanHistory(body.history), { role: "user", content: message }];
+      const input = [...cleanHistory(body.history), { role: "user", content: turnText(turn) }];
       // Count the message before calling the provider, so parallel requests can't slip past the cap.
       if (!isAuthor) {
         const { data: claim, error: claimError } = await admin.rpc("claim_ai_message", { p_user_id: user.id });
@@ -297,12 +291,15 @@ Deno.serve(async (request: Request) => {
 
       let answered = false;
       try {
-        const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+        const ask = (format: unknown) => fetch("https://api.openai.com/v1/responses", {
           method: "POST",
           headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: MODEL, reasoning: { effort: "low" }, instructions, input, max_output_tokens: 700, store: false }),
+          body: JSON.stringify({ model: MODEL, reasoning: { effort: "low" }, instructions, input, max_output_tokens: 900, store: false, ...(format ? { text: { format } } : {}) }),
           signal: AbortSignal.timeout(50000),
         });
+        let aiResponse = await ask(REPLY_FORMAT);
+        // If the structured format is refused, the written instructions still ask for the same shape.
+        if (aiResponse.status === 400) aiResponse = await ask(null);
         const responseData = await aiResponse.json().catch(() => ({}));
         if (!aiResponse.ok) {
           console.error("OpenAI response error:", aiResponse.status, responseData?.error?.message || "Unknown provider error");
@@ -318,9 +315,10 @@ Deno.serve(async (request: Request) => {
           : (responseData.output || []).flatMap((item: any) => item.content || [])
             .filter((item: any) => item.type === "output_text" && typeof item.text === "string")
             .map((item: any) => item.text).join("\n").trim();
-        if (!outputText) return respond({ error: "The character returned an empty reply. Try again." }, 502);
+        const { messages, reaction } = parseReply(outputText, turn.length);
+        if (!messages.length) return respond({ error: "The character returned an empty reply. Try again." }, 502);
         answered = true;
-        return respond({ reply: outputText });
+        return respond({ reply: messages.map((item) => item.text).join("\n\n"), messages, reaction });
       } finally {
         if (!answered && !isAuthor) await admin.rpc("release_ai_message", { p_user_id: user.id });
       }
