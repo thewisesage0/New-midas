@@ -23,3 +23,29 @@ export function coverAddress(path, base) {
 }
 
 export const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Writes a page's own tags into the built index.html, for crawlers that don't run JavaScript. */
+export function withTags(html, req, { path, title, description, image, data, text }) {
+  const base = siteUrl(req);
+  const set = (pattern, value) => { html = html.replace(pattern, (_, start, end) => start + escapeHtml(value) + end); };
+  set(/(<title>)[^<]*(<\/title>)/, title);
+  for (const [name, value] of [["description", description], ["og:title", title], ["og:description", description], ["og:image", image]]) {
+    if (value) set(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), value);
+  }
+  // The share image's size and description only fit the default picture.
+  if (image) html = html.replace(/\s*<meta property="og:image:(?:width|height|alt)"[^>]*>/g, "");
+  const head = [
+    `<meta property="og:url" content="${escapeHtml(base + path)}" />`,
+    approvedUrl ? `<link rel="canonical" href="${escapeHtml(approvedUrl + path)}" />` : "",
+    data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>` : "",
+  ].join("");
+  return html.replace("</head>", () => `${head}</head>`)
+    .replace('<div id="root"></div>', () => `<div id="root"></div>${text ? `<noscript>${text}</noscript>` : ""}`);
+}
+
+export const breadcrumbs = (base, trail) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: base + path })),
+});
+
+export const plain = value => String(value || "").replace(/\s+/g, " ").trim();

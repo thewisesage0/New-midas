@@ -35,7 +35,7 @@ export function BooksPage() {
     <>
       <section className="relative pt-40 pb-12 px-6 overflow-hidden border-b border-brand/10">
         <div className="relative mx-auto max-w-7xl">
-          <SectionHeading eyebrow="The Yakira Springs Library" title="Find your next story." subtitle="Start with the story that pulls you in." />
+          <SectionHeading as="h1" eyebrow="The Yakira Springs Library" title="Find your next story." subtitle="Start with the story that pulls you in." />
           <div className="relative mt-12 max-w-2xl">
             <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-brand/40 via-transparent to-brand/40 opacity-60 blur-lg" />
             <div className="relative panel rounded-full border border-brand/30 flex items-center gap-3 px-6 py-4">
@@ -61,8 +61,8 @@ export function BooksPage() {
               {filtered.map((book, i) => (
                 <article key={book.id} className="group relative animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ animationDelay: `${i * 80}ms` }}>
                   <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-brand/20 bg-card">
-                    <BookCover src={book.cover} title={book.title} className="transition-all duration-700 group-hover:scale-110" />
-                    <div className="absolute inset-0 border-2 border-brand opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
+                    <Link to="/books/$slug" params={{ slug: book.slug }} tabIndex={-1} aria-hidden="true" className="block h-full w-full"><BookCover src={book.cover} title={book.title} className="transition-all duration-700 group-hover:scale-110" /></Link>
+                    <div className="pointer-events-none absolute inset-0 border-2 border-brand opacity-0 group-hover:opacity-100 transition-opacity rounded-lg" />
                     <span className="absolute top-4 left-4 font-tech text-[11px] text-brand bg-paper/70 rounded px-2 py-1">N° {String(i + 1).padStart(2, "0")}</span>
                   </div>
                   <div className="mt-5">

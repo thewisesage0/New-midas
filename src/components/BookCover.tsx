@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 type BookCoverProps = { src: string | null; title: string; alt?: string; className?: string; eager?: boolean };
 
 /** Shows the cover, or a plain titled cover when there's no image yet. */
-export function BookCover({ src, title, alt = title, className = "", eager = false }: BookCoverProps) {
+export function BookCover({ src, title, alt = `Cover of ${title}`, className = "", eager = false }: BookCoverProps) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   if (!src || failed) {

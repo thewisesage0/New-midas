@@ -1,7 +1,7 @@
-// Serves /books/:slug with the book's own tags, for link previews that don't run JavaScript.
+// Serves /books/:slug with the book's own tags and text, for crawlers and link previews.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { approvedUrl, coverAddress, escapeHtml, publishedBooks, siteUrl } from "./_site.js";
+import { breadcrumbs, coverAddress, escapeHtml, plain, publishedBooks, siteUrl, withTags } from "./_site.js";
 
 export default async function handler(req, res) {
   let html = await readFile(join(process.cwd(), "dist/index.html"), "utf8");
@@ -12,17 +12,23 @@ export default async function handler(req, res) {
     if (!book) status = 404;
     else {
       const base = siteUrl(req);
-      const title = `${book.title} — Yakira Springs`;
-      const description = (book.short_blurb || book.description || "").replace(/\s+/g, " ").slice(0, 200);
+      const path = `/books/${slug}`;
+      const description = plain(book.short_blurb || book.description).slice(0, 200);
       const image = coverAddress(book.cover_path, base);
-      const data = { "@context": "https://schema.org", "@type": "Book", name: book.title, author: { "@type": "Person", name: "Yakira Springs" }, description, genre: book.genre, image };
-      const set = (pattern, value) => { html = html.replace(pattern, (_, start, end) => start + escapeHtml(value) + end); };
-      set(/(<title>)[^<]*(<\/title>)/, title);
-      for (const [name, value] of [["description", description], ["og:title", title], ["og:description", description], ["og:image", image]]) {
-        set(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`), value);
-      }
-      const canonical = approvedUrl ? `<link rel="canonical" href="${approvedUrl}/books/${slug}" />` : "";
-      html = html.replace("</head>", () => `${canonical}<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script></head>`);
+      html = withTags(html, req, {
+        path,
+        title: `${book.title} — Yakira Springs`,
+        description,
+        image,
+        data: {
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "Book", name: book.title, url: base + path, author: { "@type": "Person", name: "Yakira Springs", url: `${base}/about` }, description, genre: book.genre, image, inLanguage: "en" },
+            breadcrumbs(base, [["Home", "/"], ["Books", "/books"], [book.title, path]]),
+          ],
+        },
+        text: `<h1>${escapeHtml(book.title)}</h1><p>${escapeHtml(book.genre)} by Yakira Springs</p><p>${escapeHtml(book.description || book.short_blurb || "")}</p><p><a href="/books">All books</a></p>`,
+      });
     }
   } catch (error) {
     // The app can still load the book in the browser.

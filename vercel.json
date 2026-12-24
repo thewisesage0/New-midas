@@ -1,9 +1,123 @@
 {
-  "functions": { "api/book.js": { "includeFiles": "dist/index.html" } },
+  "functions": {
+    "api/book.js": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/page.js": {
+      "includeFiles": "dist/index.html"
+    }
+  },
+  "headers": [
+    {
+      "source": "/console",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/profile",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/auth",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/purchases",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/reset-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/character-chat",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/group-chat",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/questions",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/characters",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
   "rewrites": [
-    { "source": "/books/:slug", "destination": "/api/book?slug=:slug" },
-    { "source": "/sitemap.xml", "destination": "/api/seo?file=sitemap" },
-    { "source": "/robots.txt", "destination": "/api/seo?file=robots" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/books",
+      "destination": "/api/page?page=books"
+    },
+    {
+      "source": "/about",
+      "destination": "/api/page?page=about"
+    },
+    {
+      "source": "/reviews",
+      "destination": "/api/page?page=reviews"
+    },
+    {
+      "source": "/books/:slug",
+      "destination": "/api/book?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/seo?file=sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/seo?file=robots"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

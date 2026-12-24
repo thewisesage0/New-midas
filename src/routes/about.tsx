@@ -20,7 +20,7 @@ export function AboutPage() {
         </div>
 
         <div>
-          <SectionHeading eyebrow="About the author" title="Story is the only true light." />
+          <SectionHeading as="h1" eyebrow="About the author" title="Story is the only true light." />
 
           <div className="mt-10 space-y-6 font-sans text-base text-ink/80 leading-relaxed">
             <p>

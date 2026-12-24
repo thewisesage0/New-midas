@@ -8,7 +8,7 @@ export function ReviewsPage() {
       <section className="relative pt-40 pb-16 px-6 overflow-hidden border-b border-brand/10">
         <div className="relative mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-8">
-            <SectionHeading
+            <SectionHeading as="h1"
               eyebrow="Stories from the library"
               title="Whispered in the dark."
               subtitle="Book-focused impressions from the worlds of Yakira Springs."
