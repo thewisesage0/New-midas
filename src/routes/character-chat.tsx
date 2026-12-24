@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
 import { functionError } from "@/lib/function-error";
+import { coverUrl } from "@/lib/books";
 
 type ChatLine = { id: string; role: "user" | "assistant"; content: string; createdAt: string; replyTo?: Quote; reaction?: string };
 type Quote = { id: string; name: string; text: string };
@@ -26,6 +27,13 @@ function CharacterChat() {
   const isAuthor = role === "author";
   const slug = new URLSearchParams(window.location.search).get("character") || "";
   const [meta, setMeta] = useState<CharacterMeta | null>(null);
+  const [portrait, setPortrait] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (supabase as any).from("ai_characters").select("avatar_path").eq("slug", slug).maybeSingle()
+      .then(({ data }: { data: { avatar_path: string | null } | null }) => { if (alive) setPortrait(coverUrl(data?.avatar_path)); });
+    return () => { alive = false; };
+  }, [slug]);
   const [loading, setLoading] = useState(true);
   const [chapter, setChapter] = useState("1");
   const [started, setStarted] = useState(false);
@@ -221,7 +229,10 @@ function CharacterChat() {
           <header className="border-b border-ink/10 bg-secondary p-5 sm:p-7">
             <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">Yakira Springs · Character AI</p>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div><h1 className="font-display text-3xl sm:text-4xl text-ink">{meta?.name || "Character chat"}</h1><p className="mt-1 text-xs text-subtle">{typing ? <span className="text-emerald-700">typing…</span> : meta?.role_label}</p>{meta?.book && <p className="mt-3 flex items-center gap-2 text-[11px] text-ink/55"><BookOpen size={13} /> {meta.book.title}</p>}</div>
+              <div className="flex items-center gap-4">
+                {portrait && <img src={portrait} alt="" className="h-14 w-14 shrink-0 rounded-full border border-brand/20 object-cover object-[50%_20%] sm:h-16 sm:w-16" />}
+                <div><h1 className="font-display text-3xl sm:text-4xl text-ink">{meta?.name || "Character chat"}</h1><p className="mt-1 text-xs text-subtle">{typing ? <span className="text-emerald-700">typing…</span> : meta?.role_label}</p>{meta?.book && <p className="mt-3 flex items-center gap-2 text-[11px] text-ink/55"><BookOpen size={13} /> {meta.book.title}</p>}</div>
+              </div>
               {started && <div className="flex flex-wrap gap-2">
                 <button onClick={() => void downloadChatImage()} disabled={typing || waiting} className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/70 disabled:opacity-40"><Camera size={13} /> Share chat</button>
                 <button onClick={newChat} className="rounded-full border border-ink/15 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink/70">New chat</button>

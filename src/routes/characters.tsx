@@ -14,7 +14,7 @@ const fallbackCharacters = [
   { name: "Alan Thompson", slug: "alan-thompson", book: "Knotting My Bully On Ice: Scentless Obsession 2", role: "Cole's former bully", description: "Alan disappeared during his second year of college. His return brings the old dynamic with Cole into unfamiliar territory." },
 ];
 
-type CharacterCard = { name: string; slug: string; book: string; role: string; description: string; cover?: string };
+type CharacterCard = { name: string; slug: string; book: string; role: string; description: string; cover?: string; portrait?: string };
 
 function CharactersLibrary() {
   const [characters, setCharacters] = useState<CharacterCard[]>(fallbackCharacters);
@@ -24,7 +24,7 @@ function CharactersLibrary() {
     let alive = true;
     async function load() {
       const [{ data: rows }, { data: bookRows }] = await Promise.all([
-        db.from("ai_characters").select("id,name,slug,role_label,description,book_id,is_active,sort_order").eq("is_active", true).order("sort_order"),
+        db.from("ai_characters").select("id,name,slug,role_label,description,book_id,is_active,sort_order,avatar_path").eq("is_active", true).order("sort_order"),
         db.from("books").select("id,title,cover_path"),
       ]);
       if (!alive) return;
@@ -40,6 +40,7 @@ function CharactersLibrary() {
             role: row.role_label || fallback?.role || "Story character",
             description: row.description || fallback?.description || "",
             cover: coverUrl(linked?.cover_path) || undefined,
+            portrait: coverUrl(row.avatar_path) || undefined,
           };
         });
         setCharacters(mapped);
@@ -67,7 +68,9 @@ function CharactersLibrary() {
               return (
                 <article key={character.slug} className="group panel overflow-hidden rounded-xl border border-brand/15 hover:border-brand/45 transition-all">
                   <div className="relative h-64 overflow-hidden bg-paper">
-                    {character.cover && <BookCover src={character.cover} title={character.book} className="object-top transition-transform duration-700 group-hover:scale-105" />}
+                    {character.portrait
+                      ? <img src={character.portrait} alt={character.name} className="h-full w-full object-cover object-[50%_20%] transition-transform duration-700 group-hover:scale-105" />
+                      : character.cover && <BookCover src={character.cover} title={character.book} className="object-top transition-transform duration-700 group-hover:scale-105" />}
                   </div>
                   <div className="p-6">
                     <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-brand">{character.role}</p>
