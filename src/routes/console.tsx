@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Receipt, Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { CharacterReferences } from "@/components/CharacterReferences";
 import { AuthorSales } from "@/components/AuthorSales";
 import { SaleFile } from "@/components/SaleFile";
 import { AuthorAISettings } from "@/components/AuthorAISettings";
@@ -306,6 +307,7 @@ function AuthorConsole() {
             <label className="mt-5 inline-flex items-center gap-2 text-xs text-ink/75"><input type="checkbox" checked={characterForm.is_active} onChange={e => setCharacterForm(v => ({...v,is_active:e.target.checked}))} className="accent-brand" /> Show this character to signed-in readers</label>
             <div className="mt-6"><button disabled={busy} className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand px-7 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white disabled:opacity-40"><Save size={14} />{busy ? "Saving…" : "Save character"}</button>{currentCharacter && <button type="button" onClick={() => void deleteCharacter()} disabled={busy} className="ml-3 inline-flex items-center gap-2 rounded-full border border-red-600/30 px-6 py-3.5 text-[11px] uppercase tracking-widest text-red-700 hover:bg-red-600/5 disabled:opacity-40"><Trash2 size={14} />Delete character</button>}</div>
           </form>
+          {currentCharacter && <div className="lg:col-start-2"><CharacterReferences key={currentCharacter.id} characterId={currentCharacter.id} /></div>}
         </div>}
       </div>
     </section>
