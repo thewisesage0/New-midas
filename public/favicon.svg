@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="32" fill="#F5F8FF"/>
-  <circle cx="32" cy="32" r="25" fill="none" stroke="#0A5CFF" stroke-width="2"/>
-  <path d="M20 15h24v6H35v28h-7V21H20z" fill="#0B1F4D"/>
-  <path d="M13 50 51 12" stroke="#0A5CFF" stroke-width="2" opacity=".5"/>
+  <rect width="64" height="64" rx="15" fill="#0B1F4D"/>
+  <!-- A serif Y whose arms open like the pages of a book -->
+  <path fill="#FFFFFF" d="M9 15c8-2.500 17.500 1 23 14 5.500-13 15-16.500 23-14v5c-7-1-13 2.500-17.500 15V47c0 2.500 1.800 3.500 5 3.800V53H21.500v-2.200c3.200-.3 5-1.300 5-3.800V35C22 22.500 16 19 9 20z"/>
+  <path fill="#4D8BFF" d="M32 7l1.800 5.200L39 14l-5.200 1.800L32 21l-1.800-5.200L25 14l5.200-1.800z"/>
 </svg>

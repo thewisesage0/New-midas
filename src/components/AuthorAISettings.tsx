@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { BadgeCheck, BookOpen, Eye, EyeOff, FileText, KeyRound, LockKeyhole, Upload } from "lucide-react";
+import { BadgeCheck, BookOpen, FileText, KeyRound, LockKeyhole, Upload } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { extractManuscriptText, indexManuscript } from "@/lib/ai-book-ingest";
@@ -12,8 +12,6 @@ export function AuthorAISettings() {
   const { user } = useAuth();
   const [configured, setConfigured] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [apiKey, setApiKey] = useState("");
-  const [showKey, setShowKey] = useState(false);
   const [books, setBooks] = useState<BookOption[]>([]);
   const [bookId, setBookId] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -56,24 +54,6 @@ export function AuthorAISettings() {
       });
     return () => { alive = false; };
   }, [bookId]);
-
-  async function saveKey(event: FormEvent) {
-    event.preventDefault();
-    if (!apiKey.trim()) { setError("Paste your OpenAI API key first."); return; }
-    setBusy(true); setError(""); setNotice("");
-    const { data, error: invokeError } = await supabase.functions.invoke("yakira-ai", {
-      body: { action: "configure", apiKey: apiKey.trim() },
-    });
-    const failure = await functionError(data, invokeError, "The API key could not be saved.");
-    if (failure) {
-      setError(failure);
-    } else {
-      setConfigured(true);
-      setApiKey("");
-      setNotice("AI connection saved securely. The key is stored in Supabase Vault, not in the website.");
-    }
-    setBusy(false);
-  }
 
   async function saveLimits(event: FormEvent) {
     event.preventDefault();
@@ -164,31 +144,23 @@ export function AuthorAISettings() {
   }
 
   return (
-    <div className="mt-8 grid gap-6 xl:grid-cols-2">
+    <div className="mt-8 grid grid-cols-1 gap-6 [&>*]:min-w-0 xl:grid-cols-2">
       <section className="panel rounded-2xl border border-brand/20 p-6 md:p-8">
-        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-brand/30 bg-brand/10 text-brand"><KeyRound size={18} /></span><div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">AI provider</p><h2 className="font-display text-2xl text-ink">Connect the character engine.</h2></div></div>
+        <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-full border border-brand/30 bg-brand/10 text-brand"><KeyRound size={18} /></span><div><p className="font-tech text-[11px] uppercase tracking-widest text-brand">Character engine</p><h2 className="font-display text-2xl text-ink">AI status and limits.</h2></div></div>
         <div className="mt-6 flex items-center gap-2 text-xs">
-          {configured ? <><BadgeCheck size={15} className="text-emerald-400" /><span className="text-emerald-700">API key connected</span></> : <><LockKeyhole size={15} className="text-amber-700" /><span className="text-amber-700">{checking ? "Checking connection…" : "Waiting for API key"}</span></>}
+          {configured ? <><BadgeCheck size={15} className="text-emerald-400" /><span className="text-emerald-700">Characters connected</span></> : <><LockKeyhole size={15} className="text-amber-700" /><span className="text-amber-700">{checking ? "Checking connection…" : "Not connected yet"}</span></>}
         </div>
-        <form onSubmit={saveKey} className="mt-6 space-y-4">
-          <label className="block"><span className="mb-2 block font-tech text-[11px] uppercase tracking-widest text-subtle">OpenAI API key</span><span className="flex items-center gap-2 rounded-xl border border-ink/10 bg-secondary/70 px-3"><input required value={apiKey} onChange={e => setApiKey(e.target.value)} type={showKey ? "text" : "password"} autoComplete="off" placeholder={configured ? "Paste a replacement key to rotate it" : "sk-…"} className="min-w-0 flex-1 bg-transparent py-3.5 text-sm text-ink outline-none placeholder:text-subtle/60" /><button type="button" onClick={() => setShowKey(v => !v)} aria-label={showKey ? "Hide key" : "Show key"} className="p-2 text-subtle hover:text-ink">{showKey ? <EyeOff size={16} /> : <Eye size={16} />}</button></span></label>
-          <button disabled={busy || checking || !apiKey.trim()} className="rounded-full border border-brand bg-brand px-6 py-3.5 font-tech text-[11px] uppercase tracking-widest text-white hover:bg-brand-deep disabled:opacity-40">{busy ? "Saving…" : configured ? "Replace API key" : "Connect AI →"}</button>
-        </form>
-        <div className="mt-6 rounded-xl border border-ink/10 bg-secondary/70 p-4">
-          <p className="font-tech text-[11px] uppercase tracking-widest text-subtle">Runtime model</p>
-          <p className="mt-2 text-sm text-ink">GPT-6 Luna · cost-conscious default</p>
-          <p className="mt-2 text-[11px] leading-relaxed text-subtle">The key is sent once to the protected function and stored in Supabase Vault. It is never written to the public website or shown again after saving. API usage is billed by OpenAI separately from a ChatGPT subscription.</p>
-        </div>
+        <p className="mt-4 text-xs leading-relaxed text-subtle">The AI key is managed by your website developer.</p>
         {limits && <form onSubmit={saveLimits} className="mt-6 rounded-xl border border-ink/10 bg-secondary/70 p-4">
           <p className="font-tech text-[11px] uppercase tracking-widest text-subtle">Daily reader message limits</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="block text-xs text-ink">Per reader<input type="number" required min={0} max={1000} step={1} value={limits.reader_daily} onChange={e => setLimits({ ...limits, reader_daily: e.target.value })} className="console-input mt-2" /></label>
             <label className="block text-xs text-ink">All readers together<input type="number" required min={0} max={100000} step={1} value={limits.site_daily} onChange={e => setLimits({ ...limits, site_daily: e.target.value })} className="console-input mt-2" /></label>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-subtle">Each reply is billed to your API key. Set 0 to pause reader chat. Your own messages are not counted. Limits reset at midnight UTC.</p>
+          <p className="mt-2 text-[11px] leading-relaxed text-subtle">Each reply costs money. Set 0 to pause reader chat. Your own messages are not counted. Limits reset at midnight UTC.</p>
           <button disabled={busy} className="mt-3 rounded-full border border-brand px-4 py-2 text-xs text-ink disabled:opacity-40">Save limits</button>
         </form>}
-        <button type="button" onClick={() => void refreshStatus()} className="mt-4 text-[11px] text-brand hover:text-ink">Refresh connection status</button>
+        <button type="button" onClick={() => void refreshStatus()} className="mt-4 text-[11px] text-brand underline hover:text-ink">Refresh connection status</button>
       </section>
 
       <section className="panel rounded-2xl border border-brand/20 p-6 md:p-8">

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Receipt, Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles } from "lucide-react";
+import { Receipt, Trash2, BookOpen, Bot, LayoutDashboard, Plus, Save, Upload, Users, Eye, EyeOff, ArrowLeft, Sparkles, Wrench } from "lucide-react";
 import { CharacterReferences } from "@/components/CharacterReferences";
 import { AuthorSales } from "@/components/AuthorSales";
 import { SaleFile } from "@/components/SaleFile";
+import { DeveloperPanel } from "@/components/DeveloperPanel";
+import { useOpenQuestions } from "@/lib/open-questions";
 import { AuthorAISettings } from "@/components/AuthorAISettings";
 import { supabase } from "@/lib/supabase";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,8 +19,9 @@ type BookRow = { id: string; slug: string; title: string; subtitle: string | nul
 type CharacterRow = { id: string; book_id: string | null; name: string; slug: string; role_label: string; description: string; persona_prompt: string; greeting: string; avatar_path: string | null; is_active: boolean; sort_order: number };
 
 function AuthorConsole() {
-  const { user, profile, role } = useAuth();
-  const [tab, setTab] = useState<"overview" | "books" | "characters" | "ai" | "sales">("overview");
+  const { user, profile, role, isDeveloper } = useAuth();
+  const openQuestions = useOpenQuestions(role === "author");
+  const [tab, setTab] = useState<"overview" | "books" | "characters" | "ai" | "sales" | "developer">("overview");
   const [books, setBooks] = useState<BookRow[]>([]);
   const [characters, setCharacters] = useState<CharacterRow[]>([]);
   const [selectedBook, setSelectedBook] = useState<string>("");
@@ -215,16 +218,19 @@ function AuthorConsole() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div><Link to="/" className="inline-flex items-center gap-2 font-tech text-[11px] uppercase tracking-widest text-subtle hover:text-brand"><ArrowLeft size={12} /> Website</Link><p className="mt-5 font-tech text-[11px] uppercase tracking-[0.14em] text-brand">Yakira Springs · Author console</p><h1 className="mt-2 font-display text-4xl md:text-6xl text-ink">The author's desk.</h1><p className="mt-2 text-sm text-ink/55">Manage your library and the characters who live inside it.</p></div>
-          <div className="rounded-full border border-brand/25 bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-brand">Author account</div>
+          <div className="rounded-full border border-brand/25 bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-brand">{isDeveloper ? "Developer account" : "Author account"}</div>
         </div>
 
         <div className="mt-9 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
-          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }, { id: "sales", label: "Sales", icon: Receipt }] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[11px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-brand/50 bg-brand/15 text-ink" : "border-ink/10 text-subtle hover:text-ink"}`}><Icon size={14} />{item.label}</button>; })}
+          {([{ id: "overview", label: "Overview", icon: LayoutDashboard }, { id: "books", label: "Books", icon: BookOpen }, { id: "characters", label: "AI Characters", icon: Bot }, { id: "ai", label: "AI Settings", icon: Sparkles }, { id: "sales", label: "Sales", icon: Receipt }, ...(isDeveloper ? [{ id: "developer" as const, label: "Developer", icon: Wrench }] : [])] as const).map(item => { const Icon = item.icon; return <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-2 rounded-full border px-5 py-3 font-tech text-[11px] uppercase tracking-widest transition-colors ${tab === item.id ? "border-brand/50 bg-brand/15 text-ink" : "border-ink/10 text-subtle hover:text-ink"}`}><Icon size={14} />{item.label}</button>; })}
         </div>
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-600/20 bg-red-600/5 px-4 py-3 text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="mt-5 rounded-xl border border-brand/20 bg-brand/10 px-4 py-3 text-sm text-brand">{notice}</p>}
 
+        {openQuestions > 0 && <Link to="/questions" className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-brand bg-brand/10 px-4 py-4 text-sm font-semibold text-ink"><span>{openQuestions === 1 ? "1 reader question is waiting for your answer." : `${openQuestions} reader questions are waiting for your answer.`}</span><span className="shrink-0 text-brand">Answer →</span></Link>}
+
+        {tab === "developer" && isDeveloper && <DeveloperPanel />}
         {tab === "overview" && <div className="mt-8">
           <div className="grid gap-4 sm:grid-cols-3">
             {[{ label: "Books in library", value: books.length, icon: BookOpen }, { label: "Characters available", value: characters.filter(c => c.is_active).length, icon: Bot }, { label: "Hidden characters", value: characters.filter(c => !c.is_active).length, icon: Users }].map(card => { const Icon = card.icon; return <div key={card.label} className="panel rounded-2xl border border-brand/15 p-6"><Icon size={18} className="text-brand" /><p className="mt-5 font-display text-4xl text-ink">{card.value}</p><p className="mt-1 font-tech text-[11px] uppercase tracking-widest text-subtle">{card.label}</p></div>; })}

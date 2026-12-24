@@ -38,8 +38,9 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="mt-20 border-t border-border/40 pt-8 flex flex-col items-center gap-3">
-          <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-subtle/60">© {new Date().getFullYear()} Yakira Springs. All rights reserved.</p>
-          <span className="font-luxury text-xs italic text-subtle/50 tracking-wider">{BRAND.credit}</span>
+          <p className="font-tech text-[11px] uppercase tracking-[0.14em] text-subtle">© {new Date().getFullYear()} Yakira Springs. All rights reserved.</p>
+          <span className="font-luxury text-xs italic text-subtle tracking-wider">{BRAND.credit}</span>
+          <span className="text-center text-xs text-subtle">Want a website and reader community like this for your stories? DM Zenthros.</span>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOpenQuestions } from "@/lib/open-questions";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -16,6 +17,8 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { user, profile, role, signOut } = useAuth();
+  const openQuestions = useOpenQuestions(role === "author");
+  const badge = openQuestions > 0 && <span aria-label={`${openQuestions} unanswered questions`} className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-none text-white">{openQuestions > 9 ? "9+" : openQuestions}</span>;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -64,7 +67,7 @@ export function SiteHeader() {
 
           <div className="hidden md:flex items-center gap-2 shrink-0">
             {user ? <>
-              {role === "author" && <Link to="/console" className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[11px] font-semibold tracking-widest text-blue-700 hover:bg-blue-100">Console</Link>}
+              {role === "author" && <Link to="/console" className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[11px] font-semibold tracking-widest text-blue-700 hover:bg-blue-100">Console{badge}</Link>}
               <Link to="/profile" title="Edit profile" className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 hover:border-blue-300">
                 <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-50 text-[11px] text-slate-800">{avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : (profile?.display_name || "R").slice(0,1).toUpperCase()}</span>
                 <span className="max-w-24 truncate text-[11px] font-semibold tracking-wide text-slate-700">{profile?.username || "Account"}</span>
@@ -74,22 +77,22 @@ export function SiteHeader() {
           </div>
 
           <button onClick={() => setOpen(!open)} className="xl:hidden rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-[11px] font-semibold tracking-widest text-blue-700" aria-label="Toggle menu" aria-expanded={open}>
-            {open ? "CLOSE" : "MENU"}
+            {open ? "CLOSE" : <>MENU{badge}</>}
           </button>
         </div>
       </div>
 
       {open && (
-        <nav className="xl:hidden mt-3 mx-4 rounded-2xl border border-blue-100 bg-white/95 px-6 py-6 shadow-xl backdrop-blur-xl flex flex-col gap-4">
+        <nav className="max-h-[calc(100dvh-6.5rem)] overflow-y-auto xl:hidden mt-3 mx-4 rounded-2xl border border-blue-100 bg-white/95 px-6 py-6 shadow-xl backdrop-blur-xl flex flex-col gap-4">
           {nav.map((item) => (
             <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="text-sm font-semibold text-slate-600 hover:text-blue-700 transition-colors" activeProps={{ className: "text-sm font-semibold text-blue-700" }} activeOptions={{ exact: item.to === "/" }}>
-              {item.label}
+              {item.label}{item.to === "/questions" && badge}
             </Link>
           ))}
           <div className="border-t border-slate-100 pt-4">
             {user ? <>
               <Link to="/profile" onClick={() => setOpen(false)} className="block py-2 text-xs font-semibold text-slate-700">My profile · @{profile?.username ?? "reader"}</Link>
-              {role === "author" && <Link to="/console" onClick={() => setOpen(false)} className="block py-2 text-xs font-semibold text-blue-700">Author console →</Link>}
+              {role === "author" && <Link to="/console" onClick={() => setOpen(false)} className="block py-2 text-xs font-semibold text-blue-700">Author console →{badge}</Link>}
               <button onClick={() => void leaveAccount()} className="py-2 text-xs font-semibold text-slate-500 hover:text-slate-900">Sign out</button>
             </> : <Link to="/auth" onClick={() => setOpen(false)} className="text-xs font-semibold text-blue-700">Sign in / Create account →</Link>}
           </div>

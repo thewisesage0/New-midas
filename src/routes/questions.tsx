@@ -4,6 +4,7 @@ import { MessageSquareText, Send, ShieldCheck, ArrowLeft } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
+import { questionsChanged } from "@/lib/open-questions";
 
 const db = supabase as any;
 type Question = { id: string; user_id: string; question: string; answer: string | null; status: string; created_at: string; answered_at: string | null };
@@ -25,13 +26,15 @@ function QuestionsBoard() {
     const { data, error: loadError } = await db.from("reader_questions").select("id,user_id,question,answer,status,created_at,answered_at").order("created_at", { ascending: false });
     if (loadError) { setError(loadError.message); return; }
     const rows = (data ?? []) as Question[];
-    setQuestions(rows);
+    questionsChanged();
+    // The author sees unanswered questions first.
+    setQuestions(role === "author" ? [...rows].sort((a, b) => Number(b.status === "open") - Number(a.status === "open")) : rows);
     const ids = [...new Set(rows.map(row => row.user_id))];
     if (ids.length) {
       const { data: people } = await db.from("profiles").select("id,username,display_name,avatar_path").in("id", ids);
       setProfiles(Object.fromEntries((people ?? []).map((person: ProfileLite) => [person.id, person])));
     }
-  }, []);
+  }, [role]);
 
   useEffect(() => { void load(); }, [load]);
 

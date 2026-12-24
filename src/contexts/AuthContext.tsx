@@ -17,6 +17,8 @@ type AuthContextValue = {
   user: User | null;
   profile: ReaderProfile | null;
   role: AccountRole;
+  /** Developers also have the author role. */
+  isDeveloper: boolean;
   loading: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -29,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ReaderProfile | null>(null);
   const [role, setRole] = useState<AccountRole>("reader");
+  const [developerId, setDeveloperId] = useState<string | null>(null);
   const [sessionLoading, setLoading] = useState(true);
   const [roleLoadedFor, setRoleLoadedFor] = useState<string | null>(null);
   // Signed-in users count as loading until their role is known, so the author never sees "Author access only".
@@ -36,10 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadProfile = useCallback(async (userId: string) => {
     try {
-    const [{ data: profileData }, { data: roleData }] = await Promise.all([
+    const [{ data: profileData }, { data: roleData }, { data: developerData }] = await Promise.all([
       db.from("profiles").select("id,username,display_name,bio,avatar_path").eq("id", userId).maybeSingle(),
       db.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
+      db.from("developers").select("user_id").eq("user_id", userId).maybeSingle(),
     ]);
+    setDeveloperId(developerData ? userId : null);
     setProfile(profileData ?? null);
     setRole(roleData?.role === "author" ? "author" : "reader");
     } finally { setRoleLoadedFor(userId); }
@@ -98,8 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
-    session, user: session?.user ?? null, profile, role, loading, refreshProfile, signOut,
-  }), [session, profile, role, loading, refreshProfile, signOut]);
+    session, user: session?.user ?? null, profile, role, isDeveloper: Boolean(session?.user && developerId === session.user.id), loading, refreshProfile, signOut,
+  }), [session, profile, role, developerId, loading, refreshProfile, signOut]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

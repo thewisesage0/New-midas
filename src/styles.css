@@ -205,7 +205,7 @@
 .ys-chip-one { top:13%; left:0; animation-delay:-.8s; }
 .ys-chip-two { top:33%; right:-1%; animation-delay:-2.2s; }
 .ys-chip-three { bottom:13%; left:2%; animation-delay:-3.7s; }
-.ys-reader-note { position:absolute; z-index:7; width:145px; opacity:0; pointer-events:none; animation:ys-note-reveal .75s cubic-bezier(.22,1,.36,1) both; }
+.ys-reader-note { font-family:"Instrument Serif",Georgia,serif; position:absolute; z-index:7; width:145px; opacity:0; pointer-events:none; animation:ys-note-reveal .75s cubic-bezier(.22,1,.36,1) both; }
 .ys-note-one { top:8%; right:4%; animation-delay:0s; }
 .ys-note-two { top:49%; left:-3%; animation-delay:1.2s; }
 .ys-note-three { bottom:10%; right:4%; animation-delay:2.4s; }
@@ -264,7 +264,7 @@
   .ys-panel-one { width:65%; height:75%; top:10%; left:15%; }
   .ys-panel-two { width:75%; height:58%; top:21%; left:9%; }
   .ys-panel-three { width:48%; height:77%; top:9%; right:8%; }
-  .ys-reading-card { right:1%; bottom:1%; width:34%; height:41%; border-width:4px; border-radius:21px; }
+  .ys-reading-card { right:1%; bottom:15%; width:34%; height:41%; border-width:4px; border-radius:21px; }
   .ys-chip-one { top:13%; left:0; }
   .ys-chip-two { top:36%; right:-2%; }
   .ys-chip-three { display:none; }
@@ -274,7 +274,7 @@
   .ys-reader-note span { padding:9px 11px; font-size:12px; }
   .ys-note-one { top:12%; right:0; }
   .ys-note-two { top:54%; left:-2%; }
-  .ys-note-three { display:none; }
+  .ys-reader-note, .ys-reading-caption { display:none; }
   .ys-story-ask { top:67%; left:1%; max-width:150px; }
   .ys-story-reply,.ys-story-typing { display:none; }
   .ys-story-bubble { font-size:9px; padding:9px 12px; }
@@ -301,4 +301,10 @@
   .ys-word-cycle span { transition:none; }
   .ys-word-cycle span:not(.is-current) { display:none; }
   .ys-book-cover { transition:none !important; }
+}
+/* Phones: iOS zooms into any field with text under 16px, and small links are hard to tap. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea { font-size: 16px !important; }
+  button.underline, a.underline, a.inline-flex, button.inline-flex { min-height: 40px; }
+  button.underline, a.underline { display: inline-flex; align-items: center; }
 }

@@ -31,7 +31,7 @@ type ChatMessage = {
   username: string;
   displayName: string;
   avatarPath: string | null;
-  role: "reader" | "author" | "character";
+  role: "reader" | "author" | "developer" | "character";
   text: string;
   createdAt: string;
 };
@@ -292,7 +292,7 @@ function ReaderRoom() {
                   return <div key={message.id} className={`flex items-end gap-2.5 ${mine ? "justify-end" : "justify-start"}`}>
                     {!mine && <div className="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ink/10 bg-ink/5 grid place-items-center text-[11px] text-ink">{avatarFor(message) ? <img src={avatarFor(message)} alt="" className="h-full w-full object-cover" /> : message.displayName.slice(0,1).toUpperCase()}</div>}
                     <div className={`max-w-[86%] sm:max-w-[72%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
-                      {!mine && <p className="mb-1 ml-1 text-[11px] text-subtle">{message.displayName} <span className="text-brand">@{message.username}</span>{message.role === "author" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">AUTHOR</span>}{message.role === "character" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">CHARACTER</span>}</p>}
+                      {!mine && <p className="mb-1 ml-1 text-[11px] text-subtle">{message.displayName} <span className="text-brand">@{message.username}</span>{message.role === "author" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">AUTHOR</span>}{message.role === "developer" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">DEVELOPER</span>}{message.role === "character" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">CHARACTER</span>}</p>}
                       <div className={`rounded-2xl px-4 py-3 text-[13px] leading-relaxed shadow-lg ${mine ? "rounded-br-sm border border-[#0A5CFF] bg-[#0A5CFF] text-white" : "rounded-bl-sm border border-ink/10 bg-white text-foreground/90"}`}>
                         <p className="whitespace-pre-wrap break-words">{renderMessageText(message.text)}</p>
                         <p className={`mt-1.5 text-right text-[11px] ${mine ? "text-white/75" : "text-subtle"}`}>{timeLabel(message.createdAt)}</p>
@@ -316,12 +316,11 @@ function ReaderRoom() {
                 </div>}
                 <form onSubmit={sendMessage} className="flex items-end gap-2 rounded-2xl border border-ink/10 bg-muted p-2 focus-within:border-brand/40">
                   <button type="button" onClick={() => setShowEmojis(v => !v)} aria-label="Emojis" aria-expanded={showEmojis} className="grid h-10 w-9 shrink-0 place-items-center text-subtle hover:text-brand"><Smile size={18} /></button>
-                  <textarea ref={composerRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={onComposerKeyDown} onBlur={() => window.setTimeout(() => setShowMentions(false), 150)} rows={1} maxLength={1200} placeholder={connected ? "Message… @ to tag" : "Connecting to the reader room…"} disabled={!connected} className="max-h-32 min-h-10 flex-1 resize-y bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-subtle/70 disabled:opacity-50" />
+                  <textarea ref={composerRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={onComposerKeyDown} onBlur={() => window.setTimeout(() => setShowMentions(false), 150)} rows={1} maxLength={1200} placeholder={connected ? "Message… @ to tag" : "Connecting…"} disabled={!connected} className="max-h-32 min-h-10 flex-1 resize-y bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-subtle/70 disabled:opacity-50" />
                   <button type="submit" disabled={!draft.trim() || !connected || sending} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-deep hover:brightness-110 disabled:opacity-30"><Send size={17} /></button>
                 </form>
                 <p className="mt-2 px-2 text-center text-[11px] text-subtle/70">Enter to send · Shift + Enter for a new line</p>
               </div>
-              <div className="border-t border-ink/10 px-4 py-3 text-center"><p className="font-tech text-[11px] uppercase tracking-[0.14em] text-subtle/60">Want a reader community like this for your stories? DM Zenthros.</p></div>
             </div>
           </div>
         </div>

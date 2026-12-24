@@ -51,7 +51,7 @@ export function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading eyebrow="Featured Books" title="Stories to fall into." subtitle="Meet the stories currently featured by Yakira Springs." />
-            <Link to="/books" className="font-tech text-xs uppercase tracking-widest text-brand">View All Books →</Link>
+            <Link to="/books" className="inline-flex items-center py-2 font-tech text-xs uppercase tracking-widest text-brand">View All Books →</Link>
           </div>
 
           <div className="relative mt-16">
@@ -92,7 +92,7 @@ export function HomePage() {
             <div className="mt-8 flex items-center justify-center gap-3">
               {featured.map((_, i) => (
                 <button key={i} onClick={() => setActive(i)} aria-label={`Slide ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${i === active ? "w-12 bg-brand" : "w-6 bg-ink/20 hover:bg-ink/40"}`} />
+                  className={`relative h-1.5 rounded-full transition-all before:absolute before:inset-x-0 before:-inset-y-4 ${i === active ? "w-12 bg-brand" : "w-6 bg-ink/20 hover:bg-ink/40"}`} />
               ))}
             </div>
           </div>
@@ -126,7 +126,7 @@ export function HomePage() {
             ))}
           </div>
           <div className="text-center mt-12">
-            <Link to="/reviews" className="font-tech text-xs uppercase tracking-widest text-brand">All reviews →</Link>
+            <Link to="/reviews" className="inline-flex items-center py-2 font-tech text-xs uppercase tracking-widest text-brand">All reviews →</Link>
           </div>
         </div>
       </section>
