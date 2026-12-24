@@ -69,6 +69,7 @@ export function SiteHeader() {
                 <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-50 text-[11px] text-slate-800">{avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" /> : (profile?.display_name || "R").slice(0,1).toUpperCase()}</span>
                 <span className="max-w-24 truncate text-[11px] font-semibold tracking-wide text-slate-700">{profile?.username || "Account"}</span>
               </Link>
+              <button onClick={() => void leaveAccount()} className="whitespace-nowrap rounded-full border border-slate-200 px-3 py-2 text-[11px] font-semibold tracking-wide text-slate-600 hover:border-blue-300 hover:text-blue-700">Sign out</button>
             </> : <Link to="/auth" className="rounded-full border border-blue-600 bg-blue-600 px-5 py-2.5 text-[11px] font-semibold tracking-wide text-white shadow-[0_5px_16px_rgba(10,92,255,0.18)] hover:bg-blue-700 transition-all">Sign in / Join <span aria-hidden="true">↗</span></Link>}
           </div>
 
