@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Camera, Check, CircleHelp, Copy, LogOut, MessageCircle, MoreHorizontal, Paperclip, Send, Smile, Users, Wifi, WifiOff } from "lucide-react";
+import { ArrowLeft, Camera, Check, CircleHelp, Copy, LogOut, MessageCircle, MoreHorizontal, Send, Smile, Users, Wifi, WifiOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { AuthWall } from "@/components/AuthWall";
+import { coverUrl } from "@/lib/books";
+import { functionError } from "@/lib/function-error";
 
 const db = supabase as any;
+
+const EMOJIS = ["😀","😂","🥹","😊","😍","🥰","😘","😉","😏","🤭","😳","🙈","😢","😭","😤","😡","😱","🤔","🙄","😴","❤️","💔","🔥","✨","👀","👍","👎","🙏","👏","💀","🎉","🌹"];
+
+const handle = (character: { name: string }) => character.name.replace(/\s+/g, "_");
+
+/** The first character tagged in a message, by full name, first name or slug. */
+function taggedCharacter<T extends { name: string; slug: string }>(text: string, characters: T[]) {
+  for (const [, tag] of text.matchAll(/@([a-zA-Z0-9_-]+)/g)) {
+    const wanted = tag.toLowerCase();
+    const found = characters.find(c => [handle(c), c.name.split(/\s+/)[0], c.slug].some(name => name.toLowerCase() === wanted));
+    if (found) return found;
+  }
+  return undefined;
+}
 
 type Person = { id: string; username: string; display_name: string; avatar_path: string | null };
 type Character = { id: string; name: string; slug: string; role_label: string; avatar_path: string | null };
@@ -15,7 +31,7 @@ type ChatMessage = {
   username: string;
   displayName: string;
   avatarPath: string | null;
-  role: "reader" | "author";
+  role: "reader" | "author" | "character";
   text: string;
   createdAt: string;
 };
@@ -51,6 +67,9 @@ function ReaderRoom() {
   const [showMembers, setShowMembers] = useState(false);
   const [showMentions, setShowMentions] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
+  const [showEmojis, setShowEmojis] = useState(false);
+  const [typingName, setTypingName] = useState("");
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const channelRef = useRef<any>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -128,8 +147,8 @@ function ReaderRoom() {
     if (!currentMention) return [];
     const query = currentMention[1].toLowerCase();
     const readerMatches = people.filter(person => person.id !== user?.id && (person.username.toLowerCase().includes(query) || person.display_name.toLowerCase().includes(query))).slice(0, 5).map(person => ({ key: person.id, label: person.username, sub: person.display_name, kind: "reader" as const }));
-    const characterMatches = characters.filter(character => character.name.toLowerCase().includes(query) || character.slug.includes(query.replace(/\s/g, "-"))).slice(0, 5).map(character => ({ key: character.id, label: character.name.replace(/\s+/g, "_"), sub: character.role_label || "Story character", kind: "character" as const }));
-    return [...readerMatches, ...characterMatches].slice(0, 7);
+    const characterMatches = characters.filter(character => handle(character).toLowerCase().includes(query) || character.slug.includes(query)).slice(0, 5).map(character => ({ key: character.id, label: handle(character), sub: character.role_label || "Story character", kind: "character" as const }));
+    return [...characterMatches, ...readerMatches].slice(0, 7);
   }, [currentMention?.[1], people, characters, user?.id]);
 
   useEffect(() => {
@@ -148,14 +167,32 @@ function ReaderRoom() {
     setSending(true); setError("");
     setDraft("");
     setShowMentions(false);
+    setShowEmojis(false);
     const { data, error: sendError } = await db.rpc("send_reader_room_message", { p_text: text });
     if (sendError || !data) {
       setError("Your message did not send. Please try again.");
       setDraft(text);
     } else {
       addMessage(data as ChatMessage);
+      const character = taggedCharacter(text, characters);
+      if (character) void askCharacter(character, text);
     }
     setSending(false);
+  }
+
+  async function askCharacter(character: Character, text: string) {
+    setTypingName(character.name);
+    const { data, error: replyError } = await supabase.functions.invoke("yakira-room", { body: { characterId: character.id, message: text } });
+    if (replyError || !data?.message) setError(await functionError(data, replyError, "") || `${character.name} could not reply just now.`);
+    else addMessage(data.message as ChatMessage);
+    setTypingName("");
+  }
+
+  function addEmoji(emoji: string) {
+    const box = composerRef.current;
+    const at = box?.selectionStart ?? draft.length, end = box?.selectionEnd ?? at;
+    setDraft((draft.slice(0, at) + emoji + draft.slice(end)).slice(0, 1200));
+    window.requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(at + emoji.length, at + emoji.length); });
   }
 
   function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -194,6 +231,8 @@ function ReaderRoom() {
       setError("Could not create the chat image. Please try again.");
     }
   }
+
+  const avatarFor = (message: ChatMessage) => message.role === "character" ? coverUrl(message.avatarPath) ?? "" : publicAvatar(message.avatarPath);
 
   const members = [
     { id: user?.id ?? "me", username: profile?.username || "you", display_name: profile?.display_name || "You", avatar_path: profile?.avatar_path || null },
@@ -251,9 +290,9 @@ function ReaderRoom() {
                 {messages.map(message => {
                   const mine = message.userId === user?.id;
                   return <div key={message.id} className={`flex items-end gap-2.5 ${mine ? "justify-end" : "justify-start"}`}>
-                    {!mine && <div className="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ink/10 bg-ink/5 grid place-items-center text-[11px] text-ink">{publicAvatar(message.avatarPath) ? <img src={publicAvatar(message.avatarPath)} alt="" className="h-full w-full object-cover" /> : message.displayName.slice(0,1).toUpperCase()}</div>}
+                    {!mine && <div className="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ink/10 bg-ink/5 grid place-items-center text-[11px] text-ink">{avatarFor(message) ? <img src={avatarFor(message)} alt="" className="h-full w-full object-cover" /> : message.displayName.slice(0,1).toUpperCase()}</div>}
                     <div className={`max-w-[86%] sm:max-w-[72%] ${mine ? "items-end" : "items-start"} flex flex-col`}>
-                      {!mine && <p className="mb-1 ml-1 text-[11px] text-subtle">{message.displayName} <span className="text-brand">@{message.username}</span>{message.role === "author" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">AUTHOR</span>}</p>}
+                      {!mine && <p className="mb-1 ml-1 text-[11px] text-subtle">{message.displayName} <span className="text-brand">@{message.username}</span>{message.role === "author" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">AUTHOR</span>}{message.role === "character" && <span className="ml-2 rounded bg-brand/15 px-1.5 py-0.5 font-tech text-[11px] text-brand">CHARACTER</span>}</p>}
                       <div className={`rounded-2xl px-4 py-3 text-[13px] leading-relaxed shadow-lg ${mine ? "rounded-br-sm border border-[#0A5CFF] bg-[#0A5CFF] text-white" : "rounded-bl-sm border border-ink/10 bg-white text-foreground/90"}`}>
                         <p className="whitespace-pre-wrap break-words">{renderMessageText(message.text)}</p>
                         <p className={`mt-1.5 text-right text-[11px] ${mine ? "text-white/75" : "text-subtle"}`}>{timeLabel(message.createdAt)}</p>
@@ -262,19 +301,22 @@ function ReaderRoom() {
                     {mine && <div className="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ink/10 bg-[#E6EFFF] grid place-items-center text-[11px] text-ink">{publicAvatar(profile?.avatar_path) ? <img src={publicAvatar(profile?.avatar_path)} alt="" className="h-full w-full object-cover" /> : (profile?.display_name || "Y").slice(0,1).toUpperCase()}</div>}
                   </div>;
                 })}
+                {typingName && <p role="status" className="text-[11px] text-subtle">{typingName} is typing…</p>}
                 <div ref={bottomRef} />
               </div>
               {showMentions && <div className="mx-3 sm:mx-6 mb-2 rounded-xl border border-brand/25 bg-secondary p-2 shadow-2xl">
                 <p className="px-2 py-1 font-tech text-[11px] uppercase tracking-widest text-subtle">Mention a reader or character</p>
-                {suggestions.map(item => <button key={item.key} type="button" onClick={() => chooseMention(item.label)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-brand/10"><span className="text-xs text-ink">@{item.label}</span><span className="text-[11px] text-subtle">{item.sub}</span></button>)}
+                {suggestions.map(item => <button key={item.key} type="button" onMouseDown={e => e.preventDefault()} onClick={() => chooseMention(item.label)} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left hover:bg-brand/10"><span className="text-xs text-ink">@{item.label}</span><span className="text-[11px] text-subtle">{item.sub}</span></button>)}
               </div>}
               <div className="border-t border-ink/10 bg-secondary p-3 sm:p-4">
                 {error && <p role="alert" className="mb-2 px-2 text-[11px] text-red-700">{error}</p>}
                 {notice && <p role="status" className="mb-2 px-2 text-[11px] text-brand">{notice}</p>}
+                {showEmojis && <div className="mb-2 grid grid-cols-8 gap-1 rounded-xl border border-ink/10 bg-card p-2 sm:grid-cols-16">
+                  {EMOJIS.map(emoji => <button key={emoji} type="button" onClick={() => addEmoji(emoji)} className="rounded-lg py-1.5 text-xl hover:bg-secondary">{emoji}</button>)}
+                </div>}
                 <form onSubmit={sendMessage} className="flex items-end gap-2 rounded-2xl border border-ink/10 bg-muted p-2 focus-within:border-brand/40">
-                  <button type="button" aria-label="Emoji picker unavailable" title="Use your keyboard's emoji picker" className="grid h-10 w-9 shrink-0 place-items-center text-subtle hover:text-ink"><Smile size={18} /></button>
-                  <textarea value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={onComposerKeyDown} onBlur={() => window.setTimeout(() => setShowMentions(false), 150)} rows={1} maxLength={1200} placeholder={connected ? "Message the room… use @ to mention" : "Connecting to the reader room…"} disabled={!connected} className="max-h-32 min-h-10 flex-1 resize-y bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-subtle/70 disabled:opacity-50" />
-                  <button type="button" aria-label="Attachments are not enabled" title="Attachments are not enabled in the temporary room" className="grid h-10 w-8 shrink-0 place-items-center text-subtle/60"><Paperclip size={17} /></button>
+                  <button type="button" onClick={() => setShowEmojis(v => !v)} aria-label="Emojis" aria-expanded={showEmojis} className="grid h-10 w-9 shrink-0 place-items-center text-subtle hover:text-brand"><Smile size={18} /></button>
+                  <textarea ref={composerRef} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={onComposerKeyDown} onBlur={() => window.setTimeout(() => setShowMentions(false), 150)} rows={1} maxLength={1200} placeholder={connected ? "Message… @ to tag" : "Connecting to the reader room…"} disabled={!connected} className="max-h-32 min-h-10 flex-1 resize-y bg-transparent py-2.5 text-sm text-ink outline-none placeholder:text-subtle/70 disabled:opacity-50" />
                   <button type="submit" disabled={!draft.trim() || !connected || sending} aria-label="Send message" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-deep hover:brightness-110 disabled:opacity-30"><Send size={17} /></button>
                 </form>
                 <p className="mt-2 px-2 text-center text-[11px] text-subtle/70">Enter to send · Shift + Enter for a new line</p>
