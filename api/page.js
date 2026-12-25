@@ -5,8 +5,9 @@ import { breadcrumbs, escapeHtml, plain, publishedBooks, siteUrl, withTags } fro
 
 // Keep the titles and descriptions in step with PUBLIC_PAGES in src/routes/__root.tsx.
 const PAGES = {
-  books: { name: "Books", title: "Books — Yakira Springs", description: "Hockey, werewolf and omegaverse romance novels by Yakira Springs. Find where to read each one." },
-  about: { name: "About", title: "About — Yakira Springs", description: "About Yakira Springs, author of romance and paranormal fiction." },
+  home: { name: "Yakira Springs", heading: "Yakira Springs, romance author", title: "Yakira Springs — Romance Author | Official Website", description: "The official website of Yakira Springs, author of MM hockey romance, omegaverse and werewolf romance novels. Explore her books, characters and reader community." },
+  books: { name: "Books", heading: "Books by Yakira Springs", title: "Yakira Springs Books — Hockey, Omegaverse and Werewolf Romance", description: "All books by Yakira Springs: MM hockey romance, omegaverse and werewolf romance novels, with links to read each one." },
+  about: { name: "About", heading: "About Yakira Springs", title: "About Yakira Springs — Romance Author", description: "Yakira Springs writes romance and paranormal fiction: MM hockey romance, omegaverse and werewolf romance. Meet the author behind Knotting On Ice." },
   reviews: { name: "Story spotlights", title: "Story spotlights — Yakira Springs", description: "Editorial spotlights on the romance novels of Yakira Springs." },
 };
 
@@ -16,19 +17,19 @@ export default async function handler(req, res) {
   const page = Object.hasOwn(PAGES, key) ? PAGES[key] : null;
   if (page) {
     const base = siteUrl(req);
-    const path = `/${key}`;
+    const path = key === "home" ? "/" : `/${key}`;
     let books = [];
     try { books = await publishedBooks("&order=title"); }
     catch (error) { console.error(error); }
-    const graph = [breadcrumbs(base, [["Home", "/"], [page.name, path]])];
+    const graph = key === "home" ? [] : [breadcrumbs(base, [["Home", "/"], [page.name, path]])];
     if (key === "books" && books.length) {
       graph.push({ "@type": "ItemList", itemListElement: books.map((book, i) => ({ "@type": "ListItem", position: i + 1, name: book.title, url: `${base}/books/${book.slug}` })) });
     }
     const list = books.map(book => `<li><a href="/books/${escapeHtml(book.slug)}">${escapeHtml(book.title)}</a>: ${escapeHtml(plain(book.short_blurb || book.description).slice(0, 200))}</li>`).join("");
     html = withTags(html, req, {
       path, title: page.title, description: page.description,
-      data: { "@context": "https://schema.org", "@graph": graph },
-      text: `<h1>${escapeHtml(page.name)}</h1><p>${escapeHtml(page.description)}</p><ul>${list}</ul>`,
+      data: graph.length ? { "@context": "https://schema.org", "@graph": graph } : null,
+      text: `<h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.description)}</p><ul>${list}</ul><p><a href="/books">Books</a> · <a href="/about">About Yakira Springs</a></p>`,
     });
   }
   res.setHeader("Content-Type", "text/html; charset=utf-8");

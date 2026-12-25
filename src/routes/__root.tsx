@@ -4,10 +4,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { useSeo } from "@/lib/seo";
 
 const PUBLIC_PAGES: Record<string, { title: string; description?: string }> = {
-  "/": { title: "Yakira Springs — Romance Author" },
-  "/books": { title: "Books — Yakira Springs", description: "Hockey, werewolf and omegaverse romance novels by Yakira Springs. Find where to read each one." },
+  "/": { title: "Yakira Springs — Romance Author | Official Website", description: "The official website of Yakira Springs, author of MM hockey romance, omegaverse and werewolf romance novels. Explore her books, characters and reader community." },
+  "/books": { title: "Yakira Springs Books — Hockey, Omegaverse and Werewolf Romance", description: "All books by Yakira Springs: MM hockey romance, omegaverse and werewolf romance novels, with links to read each one." },
   "/reviews": { title: "Story spotlights — Yakira Springs", description: "Editorial spotlights on the romance novels of Yakira Springs." },
-  "/about": { title: "About — Yakira Springs", description: "About Yakira Springs, author of romance and paranormal fiction." },
+  "/about": { title: "About Yakira Springs — Romance Author", description: "Yakira Springs writes romance and paranormal fiction: MM hockey romance, omegaverse and werewolf romance. Meet the author behind Knotting On Ice." },
 };
 const PRIVATE_PAGES: Record<string, string> = {
   "/auth": "Sign in", "/purchases": "My books", "/reset-password": "Reset password", "/profile": "Your profile", "/console": "Author desk", "/characters": "Characters",
