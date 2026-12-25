@@ -84,8 +84,8 @@ export function BooksPage() {
       {open && (
         <div onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid place-items-center bg-background/90 backdrop-blur-2xl p-4 md:p-10 animate-in fade-in duration-300">
           <button onClick={() => setOpen(null)} className="absolute top-6 right-6 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 font-tech text-[11px] uppercase tracking-widest text-ink hover:bg-brand/25 z-10">CLOSE ✕</button>
-          <div onClick={(e) => e.stopPropagation()} className="panel relative w-full max-w-5xl rounded-2xl border border-brand/30 p-6 md:p-10 grid md:grid-cols-[1fr_1.4fr] gap-10 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-500">
-            <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-brand/40">
+          <div onClick={(e) => e.stopPropagation()} className="panel relative w-full max-w-5xl rounded-2xl border border-brand/30 p-6 md:p-10 grid auto-rows-max md:grid-cols-[1fr_1.4fr] gap-8 md:gap-10 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-500">
+            <div className="relative mx-auto aspect-[2/3] w-2/3 max-w-[260px] shrink-0 overflow-hidden rounded-lg border border-brand/40 md:w-full md:max-w-none">
               <BookCover src={open.cover} title={open.title} />
             </div>
             <div className="relative">
