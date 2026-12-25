@@ -1,10 +1,11 @@
 {
+  "buildCommand": "npm run build && mv dist/index.html dist/app.html",
   "functions": {
     "api/book.js": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "dist/*.html"
     },
     "api/page.js": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "dist/*.html"
     }
   },
   "headers": [
@@ -88,6 +89,15 @@
           "value": "noindex"
         }
       ]
+    },
+    {
+      "source": "/app.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -121,7 +131,7 @@
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

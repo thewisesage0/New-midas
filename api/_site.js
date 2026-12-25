@@ -1,4 +1,14 @@
 // Shared helpers for the two SEO functions. Files starting with "_" are not routes.
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+/** The built page. On Vercel it is renamed app.html, so "/" reaches the page function instead of the plain file. */
+export async function appShell() {
+  for (const name of ["app.html", "index.html"]) {
+    try { return await readFile(join(process.cwd(), "dist", name), "utf8"); } catch {}
+  }
+  throw new Error("Built page not found");
+}
 const supabaseUrl = process.env.VITE_SUPABASE_URL;
 const anonKey = process.env.VITE_SUPABASE_ANON_KEY;
 

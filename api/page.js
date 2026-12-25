@@ -1,7 +1,5 @@
-// Serves /books, /about and /reviews with their own tags and links.
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { breadcrumbs, escapeHtml, plain, publishedBooks, siteUrl, withTags } from "./_site.js";
+// Serves /, /books, /about and /reviews with their own tags and links.
+import { appShell, breadcrumbs, escapeHtml, plain, publishedBooks, siteUrl, withTags } from "./_site.js";
 
 // Keep the titles and descriptions in step with PUBLIC_PAGES in src/routes/__root.tsx.
 const PAGES = {
@@ -12,7 +10,7 @@ const PAGES = {
 };
 
 export default async function handler(req, res) {
-  let html = await readFile(join(process.cwd(), "dist/index.html"), "utf8");
+  let html = await appShell();
   const key = String(req.query.page || "");
   const page = Object.hasOwn(PAGES, key) ? PAGES[key] : null;
   if (page) {

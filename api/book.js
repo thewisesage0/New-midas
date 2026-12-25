@@ -1,10 +1,8 @@
 // Serves /books/:slug with the book's own tags and text, for crawlers and link previews.
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { breadcrumbs, coverAddress, escapeHtml, plain, publishedBooks, siteUrl, withTags } from "./_site.js";
+import { appShell, breadcrumbs, coverAddress, escapeHtml, plain, publishedBooks, siteUrl, withTags } from "./_site.js";
 
 export default async function handler(req, res) {
-  let html = await readFile(join(process.cwd(), "dist/index.html"), "utf8");
+  let html = await appShell();
   const slug = String(req.query.slug || "");
   let status = 200;
   try {
